@@ -1,0 +1,20 @@
+export * from './religions';
+export * from './origins';
+
+export type ActivityType = 'diner' | 'verre-cafe' | 'celebration' | 'sport';
+
+export const ACTIVITIES: Record<ActivityType, string> = {
+  diner: 'Dîner',
+  'verre-cafe': 'Verre ou café',
+  celebration: 'Célébration religieuse',
+  sport: 'Sport',
+};
+
+/** File d'attente du matching : générale ou LGBT+. Jamais affichée aux autres membres. */
+export type Queue = 'general' | 'lgbt';
+
+export type Gender = 'femme' | 'homme';
+
+/** Taille idéale d'une table, et minimum en dessous duquel la sortie est annulée. */
+export const TABLE_SIZE = 6;
+export const TABLE_MIN_SIZE = 4;
