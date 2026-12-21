@@ -15,11 +15,12 @@ pnpm test
 
 ## Base de données (Supabase)
 
-1. Créez un projet Supabase en région UE.
-2. Installez la CLI : `npm install -g supabase`, puis `supabase init` (garde le dossier `supabase/migrations`).
-3. `supabase link --project-ref <votre-ref>` puis `supabase db push` pour appliquer le schéma.
-4. Chargez les référentiels : collez `supabase/seed.sql` dans l'éditeur SQL de Supabase.
-
-Les clés Supabase vont dans `apps/mobile/.env` (jamais dans Git).
+1. Créez un projet sur [supabase.com](https://supabase.com), en région Europe (Paris ou Frankfurt).
+2. Dans **SQL Editor**, exécutez dans l'ordre les fichiers de `supabase/migrations/`, puis `supabase/seed.sql`.
+3. Dans **Authentication > Emails > Magic Link**, remplacez le modèle par un texte qui contient le code,
+   par exemple : `Votre code Akinza : {{ .Token }}` (sinon Supabase envoie un lien au lieu d'un code).
+4. Copiez `apps/mobile/.env.example` en `apps/mobile/.env` et renseignez l'URL du projet et la clé
+   « publishable » (**Project Settings > API Keys**). Ce fichier n'est jamais envoyé sur GitHub.
+5. Relancez `pnpm dev` ou `pnpm web`.
 
 Voir `CLAUDE.md` pour l'organisation du code et les règles du projet.

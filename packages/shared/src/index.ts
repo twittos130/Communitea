@@ -18,3 +18,4 @@ export type Gender = 'femme' | 'homme';
 /** Taille idéale d'une table, et minimum en dessous duquel la sortie est annulée. */
 export const TABLE_SIZE = 6;
 export const TABLE_MIN_SIZE = 4;
+export * from './dates';

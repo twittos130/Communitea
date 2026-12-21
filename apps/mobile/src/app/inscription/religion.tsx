@@ -1,57 +1,62 @@
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet } from 'react-native';
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
 
-import { ReligionPicker } from '@/components/religion-picker';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Accent, MaxContentWidth, Spacing } from '@/constants/theme';
+import { ReligionPicker } from '@/components/religion-picker';
+import { StepScreen } from '@/components/ui/step-screen';
+import { hasConsent, saveReligion } from '@/lib/onboarding';
+import { useSubmit } from '@/lib/use-submit';
+import { useUserId } from '@/providers/session';
 
-/**
- * Étape « Religion » du parcours d'inscription.
- * TODO : enregistrer le choix dans Supabase (table `sensitive_profiles`),
- * uniquement après l'écran de consentement aux données sensibles.
- */
 export default function ReligionStep() {
+  const userId = useUserId();
+  const [consent, setConsent] = useState<boolean | null>(null);
   const [religionId, setReligionId] = useState<string | null>(null);
+  const { loading, error, setError, run } = useSubmit();
+
+  useEffect(() => {
+    if (userId) hasConsent(userId, 'religion').then(setConsent, (e: Error) => setError(e.message));
+  }, [userId, setError]);
+
+  const next = () => router.push('/inscription/orientation');
+
+  if (consent === false) {
+    return (
+      <StepScreen
+        step="Étape 4 sur 6"
+        title="Votre religion"
+        primaryLabel="Continuer"
+        onPrimary={next}
+        secondaryLabel="Revenir au consentement"
+        onSecondary={() => router.back()}
+      >
+        <ThemedText themeColor="textSecondary">
+          Vous n'avez pas autorisé Akinza à utiliser votre religion : nous ne vous la demandons donc pas. Vous pourrez
+          l'ajouter plus tard depuis votre profil pour accéder aux tables par religion.
+        </ThemedText>
+      </StepScreen>
+    );
+  }
 
   return (
-    <ThemedView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <ThemedText type="subtitle">Quelle est votre religion ?</ThemedText>
-        <ThemedText themeColor="textSecondary">
-          Précisez autant que vous le souhaitez. Vous pouvez vous arrêter à n'importe quel niveau. Cette information
-          n'est jamais affichée aux autres membres sans votre accord.
-        </ThemedText>
-
-        <ReligionPicker value={religionId} onChange={setReligionId} />
-
-        <Pressable
-          style={[styles.button, !religionId && styles.buttonDisabled]}
-          disabled={!religionId}
-          accessibilityRole="button"
-        >
-          <ThemedText style={styles.buttonText}>Continuer</ThemedText>
-        </Pressable>
-      </ScrollView>
-    </ThemedView>
+    <StepScreen
+      step="Étape 4 sur 6"
+      title="Quelle est votre religion ?"
+      subtitle="Précisez autant que vous le souhaitez, vous pouvez vous arrêter à n'importe quel niveau. Cette information n'est jamais affichée aux autres membres sans votre accord."
+      primaryLabel="Continuer"
+      onPrimary={() =>
+        run(async () => {
+          await saveReligion(userId!, religionId);
+          next();
+        })
+      }
+      primaryDisabled={!religionId || consent === null}
+      loading={loading}
+      error={error}
+      secondaryLabel="Je préfère ne pas préciser"
+      onSecondary={next}
+    >
+      <ReligionPicker value={religionId} onChange={setReligionId} />
+    </StepScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1 },
-  content: {
-    width: '100%',
-    maxWidth: MaxContentWidth,
-    alignSelf: 'center',
-    padding: Spacing.four,
-    gap: Spacing.four,
-  },
-  button: {
-    backgroundColor: Accent,
-    borderRadius: Spacing.four,
-    paddingVertical: Spacing.three,
-    alignItems: 'center',
-  },
-  buttonDisabled: { opacity: 0.4 },
-  buttonText: { color: '#ffffff', fontWeight: 700 },
-});

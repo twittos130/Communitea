@@ -1,12 +1,17 @@
-import { Link } from 'expo-router';
-import { Pressable, StyleSheet } from 'react-native';
+import { router } from 'expo-router';
+import { StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Accent, MaxContentWidth, Spacing } from '@/constants/theme';
+import { Button } from '@/components/ui/button';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { isSupabaseConfigured } from '@/lib/supabase';
+import { useSession } from '@/providers/session';
 
 export default function WelcomeScreen() {
+  const { session, loading } = useSession();
+
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
@@ -17,11 +22,18 @@ export default function WelcomeScreen() {
           </ThemedText>
         </ThemedView>
 
-        <Link href="/inscription/religion" asChild>
-          <Pressable style={styles.button} accessibilityRole="button">
-            <ThemedText style={styles.buttonText}>Je commence</ThemedText>
-          </Pressable>
-        </Link>
+        {!isSupabaseConfigured && (
+          <ThemedText type="small" themeColor="textSecondary">
+            Configuration manquante : copiez apps/mobile/.env.example en .env et renseignez vos clés Supabase.
+          </ThemedText>
+        )}
+
+        <Button
+          label={session ? 'Continuer mon inscription' : 'Je commence'}
+          loading={loading}
+          disabled={!isSupabaseConfigured}
+          onPress={() => router.push(session ? '/inscription/identite' : '/connexion')}
+        />
       </SafeAreaView>
     </ThemedView>
   );
@@ -38,11 +50,4 @@ const styles = StyleSheet.create({
   },
   hero: { flex: 1, justifyContent: 'center', gap: Spacing.three },
   tagline: { fontSize: 20, lineHeight: 28 },
-  button: {
-    backgroundColor: Accent,
-    borderRadius: Spacing.four,
-    paddingVertical: Spacing.three,
-    alignItems: 'center',
-  },
-  buttonText: { color: '#ffffff', fontWeight: 700 },
 });

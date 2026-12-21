@@ -1,9 +1,9 @@
 import { religionChildren, religionPath, type FlatReligion } from '@akinza/shared';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Accent, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { Chip } from '@/components/ui/chip';
+import { Spacing } from '@/constants/theme';
 
 type Props = {
   /** Religion choisie (n'importe quel niveau de l'arbre), ou null. */
@@ -58,35 +58,8 @@ export function ReligionPicker({ value, onChange }: Props) {
   );
 }
 
-function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      style={[
-        styles.chip,
-        { borderColor: selected ? Accent : theme.backgroundSelected },
-        selected && { backgroundColor: Accent },
-      ]}
-    >
-      <ThemedText type="small" style={selected ? styles.chipTextSelected : undefined}>
-        {label}
-      </ThemedText>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   container: { gap: Spacing.four },
   level: { gap: Spacing.two },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  chip: {
-    borderWidth: 1.5,
-    borderRadius: 999,
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.three,
-  },
-  chipTextSelected: { color: '#ffffff' },
 });
