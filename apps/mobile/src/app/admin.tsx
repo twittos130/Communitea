@@ -1,21 +1,24 @@
-import { ACTIVITIES, COUNTRIES } from '@akinza/shared';
+import { ACTIVITIES, ACTIVITY_SHORT, BOOKING_CLOSES_HOURS, COUNTRIES, type ActivityType } from '@akinza/shared';
 import { Redirect, Stack } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
+import { Chip } from '@/components/ui/chip';
+import { TextField } from '@/components/ui/text-field';
 import { MaxContentWidth, Palette, Radius, Spacing, Typo } from '@/constants/theme';
 import {
   UNPLACED_LABEL,
   confirmEvent,
+  createEvent,
   getMatchingReview,
   isAdmin,
   rerunMatching,
   type ReviewEvent,
   type ReviewMember,
 } from '@/lib/admin';
-import { formatShortDate } from '@/lib/format';
+import { formatShortDate, parseParisDateTime } from '@/lib/format';
 import { useSession, useUserId } from '@/providers/session';
 
 const COUNTRY_LABEL = new Map(COUNTRIES.map((c) => [c.code, c.label]));
@@ -78,10 +81,16 @@ export default function AdminScreen() {
       }
     >
       <Stack.Screen options={{ title: '' }} />
-      <ThemedText type="subtitle">Tables à valider</ThemedText>
+      <ThemedText type="subtitle">Espace admin</ThemedText>
       <ThemedText type="small" style={styles.muted}>
         Le matching tourne chaque heure et prépare les sorties qui commencent dans moins de 48 h. Les membres ne voient
         leur table qu’après votre validation.
+      </ThemedText>
+
+      {allowed && <NewEventForm />}
+
+      <ThemedText type="heading" style={styles.section}>
+        Tables à valider
       </ThemedText>
 
       {allowed && events.length === 0 && !error && (
@@ -165,6 +174,65 @@ export default function AdminScreen() {
   );
 }
 
+const ACTIVITY_ORDER: ActivityType[] = ['diner', 'verre-cafe', 'sport', 'celebration'];
+
+/** Ouvre une nouvelle date à la réservation. */
+function NewEventForm() {
+  const [activity, setActivity] = useState<ActivityType>('diner');
+  const [date, setDate] = useState('');
+  const [time, setTime] = useState('20:00');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+
+  const startsAt = parseParisDateTime(date, time);
+  const tooSoon = startsAt !== null && startsAt.getTime() <= Date.now() + BOOKING_CLOSES_HOURS * 3600_000;
+
+  const submit = async () => {
+    if (!startsAt || tooSoon) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      await createEvent(activity, startsAt);
+      setMessage({ text: `Sortie ouverte : ${ACTIVITIES[activity]}, ${formatShortDate(startsAt)}.`, error: false });
+      setDate('');
+    } catch (e) {
+      setMessage({ text: (e as Error).message, error: true });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <View style={[styles.card, { backgroundColor: Palette.blanc }]}>
+      <ThemedText type="heading">Nouvelle sortie</ThemedText>
+      <View style={styles.chips}>
+        {ACTIVITY_ORDER.map((a) => (
+          <Chip key={a} label={ACTIVITY_SHORT[a]} selected={activity === a} onPress={() => setActivity(a)} />
+        ))}
+      </View>
+      <View style={styles.fields}>
+        <View style={styles.flex}>
+          <TextField label="Date" placeholder="JJ/MM/AAAA" value={date} onChangeText={setDate} keyboardType="numbers-and-punctuation" />
+        </View>
+        <View style={styles.flex}>
+          <TextField label="Heure (Paris)" placeholder="20:00" value={time} onChangeText={setTime} keyboardType="numbers-and-punctuation" />
+        </View>
+      </View>
+      {tooSoon && (
+        <ThemedText type="small" style={styles.warning}>
+          Une sortie s’ouvre au moins {BOOKING_CLOSES_HOURS} h à l’avance.
+        </ThemedText>
+      )}
+      <Button label="Ouvrir la réservation" disabled={!startsAt || tooSoon} loading={busy} onPress={submit} />
+      {message && (
+        <ThemedText type="small" style={message.error ? styles.error : styles.muted} accessibilityRole="alert">
+          {message.text}
+        </ThemedText>
+      )}
+    </View>
+  );
+}
+
 function memberLine(m: ReviewMember): string {
   const country = m.originCountry ? (COUNTRY_LABEL.get(m.originCountry) ?? m.originCountry) : 'origine non précisée';
   return `${m.firstName} · ${m.gender === 'femme' ? 'F' : 'H'} · ${m.age} ans · ${country}`;
@@ -178,6 +246,10 @@ const styles = StyleSheet.create({
   tableHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   tableTitle: { fontFamily: Typo.displayBold, fontSize: 16 },
   muted: { color: Palette.muted },
+  section: { marginTop: Spacing.two },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  fields: { flexDirection: 'row', gap: 12 },
+  flex: { flex: 1 },
   warning: { color: Palette.terracotta },
   error: { color: Palette.erreur },
 });

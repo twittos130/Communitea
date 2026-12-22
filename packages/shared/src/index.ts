@@ -28,3 +28,9 @@ export const TABLE_SIZE = 6;
 export const TABLE_MIN_SIZE = 4;
 export * from './dates';
 export * from './countdown';
+
+/** Les réservations ferment 48 h avant la sortie : le matching forme alors les tables. */
+export const BOOKING_CLOSES_HOURS = 48;
+
+/** Prix de l'abonnement, affiché dans l'appli (le montant facturé est défini dans Stripe). */
+export const SUBSCRIPTION_PRICE_LABEL = '4,99 € par mois';
