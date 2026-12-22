@@ -124,7 +124,7 @@ export default function AfterOutingScreen() {
               accessibilityState={{ checked: on }}
               accessibilityLabel={`J’aimerais revoir ${c.firstName}`}
             >
-              <Avatar size={44} initial={c.firstName.charAt(0)} background={on ? Palette.violet : Palette.brume} color={on ? Palette.blanc : Palette.encre} />
+              <Avatar size={44} initial={c.firstName.charAt(0)} background={on ? Palette.bordeaux : Palette.brume} color={on ? Palette.blanc : Palette.encre} />
               <View style={styles.flex}>
                 <ThemedText style={styles.name}>{c.firstName}</ThemedText>
                 {c.originCountry && (
@@ -199,7 +199,7 @@ function ReportForm({
       <Stack.Screen options={{ title: '' }} />
       {sent ? (
         <>
-          <View style={[styles.card, { backgroundColor: Palette.lavande }]}>
+          <View style={[styles.card, { backgroundColor: Palette.rose }]}>
             <ThemedText type="heading">Merci de nous l’avoir dit</ThemedText>
             <ThemedText>
               {person.firstName} ne sera plus jamais à votre table. Notre équipe lit chaque signalement et reviendra vers
@@ -252,13 +252,13 @@ const styles = StyleSheet.create({
   muted: { color: Palette.muted },
   card: { borderRadius: Radius.card, padding: 18, gap: 10 },
   person: { backgroundColor: Palette.blanc, borderRadius: Radius.tile, padding: 12, gap: 6, borderWidth: 2, borderColor: 'transparent' },
-  personOn: { borderColor: Palette.violet },
+  personOn: { borderColor: Palette.bordeaux },
   personMain: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   flex: { flex: 1 },
   name: { fontFamily: Typo.displayBold, fontSize: 17 },
   check: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: Palette.creme },
-  checkOn: { backgroundColor: Palette.violet },
-  checkText: { fontSize: 20, lineHeight: 24, color: Palette.violet },
+  checkOn: { backgroundColor: Palette.bordeaux },
+  checkText: { fontSize: 20, lineHeight: 24, color: Palette.bordeaux },
   report: { color: Palette.muted, textDecorationLine: 'underline', alignSelf: 'flex-end' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   textarea: { minHeight: 96, textAlignVertical: 'top' },

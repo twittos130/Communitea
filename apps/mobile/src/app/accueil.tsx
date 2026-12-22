@@ -22,7 +22,7 @@ import { useSession, useUserId } from '@/providers/session';
 const ACTIVITY_ORDER: ActivityType[] = ['diner', 'verre-cafe', 'sport', 'celebration'];
 const ACTIVITY_TINT: Record<ActivityType, string> = {
   diner: Palette.citronPale,
-  'verre-cafe': Palette.lavande,
+  'verre-cafe': Palette.rose,
   sport: Palette.brume,
   celebration: Palette.creme,
 };
@@ -116,7 +116,7 @@ export default function HomeScreen() {
                 accessibilityLabel={`${ACTIVITIES[a]}${open ? ', sorties cette semaine' : ''}`}
                 onPress={() => router.push({ pathname: '/sorties', params: { activite: a } })}
               >
-                <View style={[styles.storyRing, { borderColor: open ? Palette.violet : 'transparent' }]}>
+                <View style={[styles.storyRing, { borderColor: open ? Palette.bordeaux : 'transparent' }]}>
                   <View style={[styles.storyDot, { backgroundColor: ACTIVITY_TINT[a] }]} />
                 </View>
                 <ThemedText type="small" style={[styles.storyLabel, !open && styles.muted]}>
@@ -198,7 +198,7 @@ export default function HomeScreen() {
 
         <View style={styles.grid}>
           <Pressable
-            style={[styles.tile, { backgroundColor: Palette.lavande }]}
+            style={[styles.tile, { backgroundColor: Palette.rose }]}
             accessibilityRole="button"
             onPress={() => router.push('/cercle')}
           >
@@ -246,7 +246,7 @@ export default function HomeScreen() {
   );
 }
 
-/** Petite table de six : le point violet, c'est vous. */
+/** Petite table de six : le point bordeaux, c'est vous. */
 function MiniTable() {
   const pts = [0, 1, 2, 3, 4, 5].map((i) => {
     const a = ((-90 + i * 60) * Math.PI) / 180;
@@ -256,7 +256,7 @@ function MiniTable() {
     <View style={styles.mini} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={styles.miniPlate} />
       {pts.map((p, i) => (
-        <View key={i} style={[styles.miniSeat, { left: p.left, top: p.top, backgroundColor: p.me ? Palette.violet : Palette.blanc }]} />
+        <View key={i} style={[styles.miniSeat, { left: p.left, top: p.top, backgroundColor: p.me ? Palette.bordeaux : Palette.blanc }]} />
       ))}
     </View>
   );

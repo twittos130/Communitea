@@ -64,7 +64,7 @@ export default function SubscriptionScreen() {
       <Stack.Screen options={{ title: '' }} />
       <ThemedText type="subtitle">Abonnement</ThemedText>
 
-      <View style={[styles.card, { backgroundColor: subscribed ? Palette.lavande : Palette.citronPale }]}>
+      <View style={[styles.card, { backgroundColor: subscribed ? Palette.rose : Palette.citronPale }]}>
         <ThemedText type="eyebrow">{subscribed ? 'Votre abonnement' : 'Akinza illimité'}</ThemedText>
         <ThemedText style={styles.price}>{SUBSCRIPTION_PRICE_LABEL}</ThemedText>
         {subscribed && sub?.currentPeriodEnd && (
@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
   price: { fontFamily: Typo.display, fontSize: 30, lineHeight: 34 },
   perks: { gap: 8, marginVertical: 4 },
   perk: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Palette.violet, marginTop: 6 },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Palette.bordeaux, marginTop: 6 },
   flex: { flex: 1 },
   muted: { color: Palette.muted },
   error: { color: Palette.erreur },

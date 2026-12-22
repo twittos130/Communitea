@@ -8,23 +8,23 @@ import '@/global.css';
 import { Platform } from 'react-native';
 
 /**
- * Palette « Citron et lavande » (direction Bento), retenue le 22/12/2026.
+ * Palette « Citron et bordeaux » (direction Bento), retenue le 22/12/2026.
  * Le citron, couleur de l'amitié et de l'énergie, porte les actions (boutons, compte à rebours) ;
- * le violet lavande, plus lisible sur fond clair, signale (anneaux, cœurs, badges, « vous »).
- * Les blocs alternent citron pâle et lavande ; une encre presque noire garde l'ensemble adulte.
+ * le bordeaux, plus lisible sur fond clair, signale (anneaux, cœurs, badges, « vous »).
+ * Les blocs alternent citron pâle et rose bordeaux ; une encre presque noire garde l'ensemble adulte.
  * Sur le citron, le texte est toujours à l'encre (le blanc y serait illisible).
  */
 export const Palette = {
   craie: '#F8F5F0', // fond
   blanc: '#FFFFFF', // cartes
-  encre: '#1B1A2E', // texte
+  encre: '#221A1D', // texte
   citron: '#FFD92E', // action principale
-  violet: '#5B4BD6', // accents, « vous », cœurs, badges
+  bordeaux: '#7A1F3D', // accents, « vous », cœurs, badges
   citronPale: '#FFF3C4', // bloc « prochaine sortie »
-  lavande: '#E4DFFF', // bloc « table »
-  brume: '#DCD8E6', // pastilles, silhouettes
-  muted: '#6C6A7C', // texte secondaire
-  line: '#E7E3EA', // séparateurs
+  rose: '#F4DFE4', // bloc « table »
+  brume: '#E6DCDA', // pastilles, silhouettes
+  muted: '#76696C', // texte secondaire
+  line: '#ECE3E1', // séparateurs
   creme: '#F1EDE7', // champs, onglets
   erreur: '#B3261E', // messages d'erreur
 } as const;
