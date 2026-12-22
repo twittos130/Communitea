@@ -1,7 +1,7 @@
-import { ACTIVITIES, ACTIVITY_SHORT, countdownLabel, type ActivityType } from '@akinza/shared';
+import { ACTIVITIES, ACTIVITY_SHORT, SUBSCRIPTION_PRICE_LABEL, countdownLabel, type ActivityType } from '@akinza/shared';
 import { Redirect, router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Logo } from '@/components/brand/logo';
@@ -86,14 +86,20 @@ export default function HomeScreen() {
           {ACTIVITY_ORDER.map((a) => {
             const open = summary?.openActivities.includes(a) ?? false;
             return (
-              <View key={a} style={styles.story} accessible accessibilityLabel={`${ACTIVITIES[a]}${open ? ', sorties cette semaine' : ''}`}>
+              <Pressable
+                key={a}
+                style={styles.story}
+                accessibilityRole="button"
+                accessibilityLabel={`${ACTIVITIES[a]}${open ? ', sorties cette semaine' : ''}`}
+                onPress={() => router.push({ pathname: '/sorties', params: { activite: a } })}
+              >
                 <View style={[styles.storyRing, { borderColor: open ? Palette.terracotta : 'transparent' }]}>
                   <View style={[styles.storyDot, { backgroundColor: ACTIVITY_TINT[a] }]} />
                 </View>
                 <ThemedText type="small" style={[styles.storyLabel, !open && styles.muted]}>
                   {ACTIVITY_SHORT[a]}
                 </ThemedText>
-              </View>
+              </Pressable>
             );
           })}
         </View>
@@ -141,10 +147,11 @@ export default function HomeScreen() {
         ) : (
           <View style={[styles.card, { backgroundColor: Palette.sable }]}>
             <ThemedText type="eyebrow">Prochaine sortie</ThemedText>
-            <ThemedText type="heading">Aucune sortie prévue pour l’instant</ThemedText>
+            <ThemedText type="heading">Aucune sortie prévue</ThemedText>
             <ThemedText type="small" style={styles.place}>
-              Les premières tables parisiennes ouvrent bientôt. Nous vous prévenons dès qu’une place vous attend.
+              Choisissez une date : nous formons votre table de six et vous la dévoilons petit à petit.
             </ThemedText>
+            <Button label="Choisir une sortie" variant="light" onPress={() => router.push('/sorties')} />
           </View>
         )}
 
@@ -156,15 +163,21 @@ export default function HomeScreen() {
               {(summary?.peopleMet ?? 0) > 1 ? 'personnes rencontrées' : 'personne rencontrée'}
             </ThemedText>
           </View>
-          <View style={[styles.tile, { backgroundColor: Palette.blanc }]}>
+          <Pressable
+            style={[styles.tile, { backgroundColor: Palette.blanc }]}
+            accessibilityRole="button"
+            onPress={() => router.push('/abonnement')}
+          >
             <ThemedText type="eyebrow">{summary?.freeTrialAvailable ? 'Offert' : 'Abonnement'}</ThemedText>
             <ThemedText style={styles.tileText}>
-              {summary?.freeTrialAvailable ? 'Votre 1re sortie est pour nous' : 'Sorties illimitées, 4,99 € par mois'}
+              {summary?.freeTrialAvailable ? 'Votre 1re sortie est pour nous' : `Sorties illimitées, ${SUBSCRIPTION_PRICE_LABEL}`}
             </ThemedText>
-          </View>
+          </Pressable>
         </View>
 
-        {admin && <Button label="Tables à valider" variant="secondary" onPress={() => router.push('/admin')} />}
+        {outing && <Button label="Réserver une autre sortie" variant="secondary" onPress={() => router.push('/sorties')} />}
+
+        {admin && <Button label="Espace admin" variant="secondary" onPress={() => router.push('/admin')} />}
 
         {error && (
           <ThemedText type="small" style={styles.error} accessibilityRole="alert">

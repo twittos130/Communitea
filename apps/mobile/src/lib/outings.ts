@@ -115,7 +115,7 @@ export async function getHomeSummary(userId: string): Promise<HomeSummary> {
   const [profile, attended, trial, events] = await Promise.all([
     supabase.from('profiles').select('first_name, languages, created_at').eq('id', userId).maybeSingle(),
     supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('status', 'attended'),
-    supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('is_free_trial', true),
+    supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('is_free_trial', true).neq('status', 'cancelled'),
     supabase.from('events').select('activity').eq('status', 'open').gt('starts_at', new Date().toISOString()).lt('starts_at', in7days),
   ]);
   check(profile.error ?? attended.error ?? trial.error ?? events.error);
