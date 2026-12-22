@@ -24,3 +24,21 @@ export function ageOn(birthDateIso: string, todayIso: string): number {
 }
 
 export const MIN_AGE = 18;
+/** Au-delà, la date est sûrement une faute de frappe (année 1920 pour 2002, par exemple). */
+export const MAX_AGE = 120;
+
+/**
+ * Met en forme ce que la personne tape dans le champ « Date de naissance » : garde seulement les
+ * chiffres (8 au plus) et place les « / » pour obtenir JJ/MM/AAAA. Appelée à chaque frappe avec le
+ * contenu complet du champ, et le résultat remplace ce contenu.
+ */
+export function formatBirthDateInput(raw: string): string {
+  const digits = raw.replace(/\D/g, '').slice(0, 8);
+  const day = digits.slice(0, 2);
+  const month = digits.slice(2, 4);
+  const year = digits.slice(4);
+  // Le « / » n'apparaît qu'avec le chiffre suivant : ainsi la touche retour peut l'effacer.
+  if (digits.length <= 2) return day;
+  if (digits.length <= 4) return `${day}/${month}`;
+  return `${day}/${month}/${year}`;
+}
