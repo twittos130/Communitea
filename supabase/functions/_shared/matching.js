@@ -348,7 +348,8 @@ function toCandidate(row) {
     languages: (row.languages ?? []).filter((l) => KNOWN_LANGUAGES.has(l)),
     age: row.age,
     blocked: row.blocked ?? [],
-    metBefore: row.met_before ?? []
+    metBefore: row.met_before ?? [],
+    wantsToSeeAgain: row.wants_to_see_again ?? []
   };
 }
 function matchEvent(rows, weights = DEFAULT_WEIGHTS) {

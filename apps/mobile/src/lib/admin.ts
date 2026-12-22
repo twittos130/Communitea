@@ -61,3 +61,25 @@ export async function createEvent(activity: ActivityType, startsAt: Date): Promi
     throw new Error(GENERIC_ERROR);
   }
 }
+
+export type AdminReport = {
+  id: string;
+  createdAt: string;
+  reason: 'comportement' | 'propos' | 'absence' | 'faux-profil' | 'autre';
+  details: string | null;
+  reporter: string;
+  reported: string;
+  /** Nombre total de signalements reçus par la personne signalée. */
+  reportedCount: number;
+};
+
+export async function getReports(): Promise<AdminReport[]> {
+  const { data, error } = await supabase.rpc('admin_reports');
+  if (error) throw new Error(GENERIC_ERROR);
+  return (data ?? []) as AdminReport[];
+}
+
+export async function handleReport(id: string): Promise<void> {
+  const { error } = await supabase.rpc('admin_handle_report', { p_report: id });
+  if (error) throw new Error(GENERIC_ERROR);
+}

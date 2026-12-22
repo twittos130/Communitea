@@ -12,12 +12,16 @@ import {
   UNPLACED_LABEL,
   confirmEvent,
   createEvent,
+  getReports,
+  handleReport,
+  type AdminReport,
   getMatchingReview,
   isAdmin,
   rerunMatching,
   type ReviewEvent,
   type ReviewMember,
 } from '@/lib/admin';
+import { REPORT_REASONS } from '@/lib/after';
 import { formatShortDate, parseParisDateTime } from '@/lib/format';
 import { useSession, useUserId } from '@/providers/session';
 
@@ -29,13 +33,16 @@ export default function AdminScreen() {
   const userId = useUserId();
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [events, setEvents] = useState<ReviewEvent[]>([]);
+  const [reports, setReports] = useState<AdminReport[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      setEvents(await getMatchingReview());
+      const [ev, rp] = await Promise.all([getMatchingReview(), getReports()]);
+      setEvents(ev);
+      setReports(rp);
       setError(null);
     } catch (e) {
       setError((e as Error).message);
@@ -86,6 +93,27 @@ export default function AdminScreen() {
         Le matching tourne chaque heure et prépare les sorties qui commencent dans moins de 48 h. Les membres ne voient
         leur table qu’après votre validation.
       </ThemedText>
+
+      {reports.length > 0 && (
+        <>
+          <ThemedText type="heading" style={styles.section}>
+            Signalements
+          </ThemedText>
+          {reports.map((r) => (
+            <View key={r.id} style={[styles.table, styles.reportCard]}>
+              <ThemedText style={styles.tableTitle}>
+                {r.reported} · {REPORT_REASONS[r.reason]}
+              </ThemedText>
+              <ThemedText type="small" style={styles.muted}>
+                Signalé par {r.reporter}, {formatShortDate(new Date(r.createdAt))}
+                {r.reportedCount > 1 ? ` · ${r.reportedCount} signalements au total` : ''}
+              </ThemedText>
+              {r.details && <ThemedText type="small">« {r.details} »</ThemedText>}
+              <Button label="Marquer comme traité" variant="secondary" onPress={() => handleReport(r.id).then(load, (e: Error) => setError(e.message))} />
+            </View>
+          ))}
+        </>
+      )}
 
       {allowed && <NewEventForm />}
 
@@ -247,6 +275,7 @@ const styles = StyleSheet.create({
   tableTitle: { fontFamily: Typo.displayBold, fontSize: 16 },
   muted: { color: Palette.muted },
   section: { marginTop: Spacing.two },
+  reportCard: { gap: 8, borderWidth: 1, borderColor: Palette.terracotta },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   fields: { flexDirection: 'row', gap: 12 },
   flex: { flex: 1 },

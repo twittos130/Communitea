@@ -12,6 +12,7 @@ import { MaxContentWidth, Palette, Radius, Spacing, Typo } from '@/constants/the
 import { useNow } from '@/hooks/use-now';
 import { formatDayAndHour, greeting } from '@/lib/format';
 import { isAdmin } from '@/lib/admin';
+import { getPendingFeedback, type PendingFeedback } from '@/lib/after';
 import { getHomeSummary, getNextOuting, type HomeSummary, type Outing } from '@/lib/outings';
 import { useSession, useUserId } from '@/providers/session';
 
@@ -32,13 +33,15 @@ export default function HomeScreen() {
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [admin, setAdmin] = useState(false);
+  const [feedback, setFeedback] = useState<PendingFeedback | null>(null);
 
   const load = useCallback(async () => {
     if (!userId) return;
     try {
-      const [s, o] = await Promise.all([getHomeSummary(userId), getNextOuting(userId)]);
+      const [s, o, f] = await Promise.all([getHomeSummary(userId), getNextOuting(userId), getPendingFeedback()]);
       setSummary(s);
       setOuting(o);
+      setFeedback(f);
       setError(null);
     } catch (e) {
       setError((e as Error).message);
@@ -104,6 +107,24 @@ export default function HomeScreen() {
           })}
         </View>
 
+        {feedback && (
+          <View style={[styles.card, { backgroundColor: Palette.cafe }]}>
+            <ThemedText type="eyebrow" style={styles.onDark}>
+              Votre {ACTIVITY_SHORT[feedback.activity].toLowerCase()} de {formatDayAndHour(feedback.startsAt).split(',')[0]}
+            </ThemedText>
+            <ThemedText type="heading" style={styles.onDark}>
+              Qui aimeriez-vous revoir ?
+            </ThemedText>
+            <Button
+              label="Donner mon avis"
+              variant="light"
+              onPress={() =>
+                router.push({ pathname: '/apres/[eventId]', params: { eventId: feedback.eventId, activite: feedback.activity } })
+              }
+            />
+          </View>
+        )}
+
         {outing ? (
           <View style={[styles.card, { backgroundColor: Palette.sable }]}>
             <View style={styles.cardTop}>
@@ -156,13 +177,17 @@ export default function HomeScreen() {
         )}
 
         <View style={styles.grid}>
-          <View style={[styles.tile, { backgroundColor: Palette.grege }]}>
+          <Pressable
+            style={[styles.tile, { backgroundColor: Palette.grege }]}
+            accessibilityRole="button"
+            onPress={() => router.push('/cercle')}
+          >
             <ThemedText type="eyebrow">Mon cercle</ThemedText>
             <ThemedText style={styles.tileValue}>{summary?.peopleMet ?? 0}</ThemedText>
             <ThemedText type="small" style={styles.muted}>
               {(summary?.peopleMet ?? 0) > 1 ? 'personnes rencontrées' : 'personne rencontrée'}
             </ThemedText>
-          </View>
+          </Pressable>
           <Pressable
             style={[styles.tile, { backgroundColor: Palette.blanc }]}
             accessibilityRole="button"
@@ -228,6 +253,7 @@ const styles = StyleSheet.create({
   tileValue: { fontFamily: Typo.display, fontSize: 30, lineHeight: 34 },
   tileText: { fontFamily: Typo.displayBold, fontSize: 16, lineHeight: 20, marginTop: 'auto' },
   muted: { color: Palette.muted },
+  onDark: { color: Palette.blanc },
   error: { color: Palette.erreur },
   mini: { width: 50, height: 50 },
   miniPlate: { position: 'absolute', left: 13, top: 13, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.6)' },
