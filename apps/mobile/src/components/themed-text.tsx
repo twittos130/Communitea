@@ -1,6 +1,6 @@
 import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
 
-import { Fonts, ThemeColor, Typo } from '@/constants/theme';
+import { Fonts, Palette, ThemeColor, Typo } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export type ThemedTextProps = TextProps & {
@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
   /** Petite étiquette en capitales au-dessus d'un bloc, ex. « PROCHAINE SORTIE ». */
   eyebrow: { fontFamily: Typo.bold, fontSize: 11, lineHeight: 14, letterSpacing: 0.9, textTransform: 'uppercase' },
   link: { fontFamily: Typo.medium, lineHeight: 30, fontSize: 14 },
-  linkPrimary: { fontFamily: Typo.semibold, lineHeight: 30, fontSize: 14, color: '#B0532F' },
+  linkPrimary: { fontFamily: Typo.semibold, lineHeight: 30, fontSize: 14, color: Palette.violet },
   code: {
     fontFamily: Fonts.mono,
     fontWeight: Platform.select({ android: 700 }) ?? 500,

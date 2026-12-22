@@ -8,7 +8,7 @@ type Props = {
   onPress: () => void;
   disabled?: boolean;
   loading?: boolean;
-  /** primary : terracotta · secondary : contour · light : fond blanc, posé sur un bloc coloré. */
+  /** primary : citron · secondary : contour · light : fond blanc, posé sur un bloc coloré. */
   variant?: 'primary' | 'secondary' | 'light';
 };
 
@@ -30,7 +30,7 @@ export function Button({ label, onPress, disabled, loading, variant = 'primary' 
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={primary ? Palette.blanc : Accent} />
+        <ActivityIndicator color={Palette.encre} />
       ) : (
         <ThemedText style={[styles.label, primary && styles.labelPrimary]}>{label}</ThemedText>
       )}
@@ -40,9 +40,9 @@ export function Button({ label, onPress, disabled, loading, variant = 'primary' 
 
 const styles = StyleSheet.create({
   button: { borderRadius: Radius.pill, minHeight: 52, paddingHorizontal: 22, alignItems: 'center', justifyContent: 'center' },
-  secondary: { borderColor: Palette.cafe, borderWidth: 1.5 },
+  secondary: { borderColor: Palette.encre, borderWidth: 1.5 },
   pressed: { opacity: 0.85 },
   disabled: { opacity: 0.4 },
   label: { fontFamily: Typo.bold, fontSize: 15 },
-  labelPrimary: { color: Palette.blanc },
+  labelPrimary: { color: Palette.encre },
 });

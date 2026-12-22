@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 're
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Button } from '@/components/ui/button';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Palette, Spacing } from '@/constants/theme';
 
 type Props = {
   /** Ex. « Étape 2 sur 6 » ; absent sur les écrans hors parcours. */
@@ -67,6 +67,6 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
   },
   body: { gap: Spacing.four, marginTop: Spacing.two },
-  error: { color: '#C0392B' },
+  error: { color: Palette.erreur },
   actions: { gap: Spacing.three, marginTop: Spacing.three },
 });

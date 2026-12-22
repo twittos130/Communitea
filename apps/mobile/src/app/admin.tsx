@@ -176,7 +176,7 @@ export default function AdminScreen() {
       {events.map((event) => {
         const placed = event.tables.reduce((n, t) => n + t.members.length, 0);
         return (
-          <View key={event.eventId} style={[styles.card, { backgroundColor: Palette.sable }]}>
+          <View key={event.eventId} style={[styles.card, { backgroundColor: Palette.citronPale }]}>
             <ThemedText type="eyebrow">{formatShortDate(new Date(event.startsAt))}</ThemedText>
             <ThemedText type="heading">{ACTIVITIES[event.activity]}</ThemedText>
             <ThemedText type="small">
@@ -310,7 +310,7 @@ function memberLine(m: ReviewMember): string {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Palette.lin },
+  screen: { flex: 1, backgroundColor: Palette.craie },
   content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 12, paddingBottom: Spacing.five },
   card: { borderRadius: Radius.card, padding: 18, gap: 10 },
   table: { backgroundColor: Palette.blanc, borderRadius: Radius.tile, padding: 14, gap: 4 },
@@ -320,10 +320,10 @@ const styles = StyleSheet.create({
   section: { marginTop: Spacing.two },
   selfie: { width: '100%', aspectRatio: 3 / 4, borderRadius: Radius.tile, backgroundColor: Palette.creme },
   rejectRow: { flexDirection: 'row', gap: 8 },
-  reportCard: { gap: 8, borderWidth: 1, borderColor: Palette.terracotta },
+  reportCard: { gap: 8, borderWidth: 1, borderColor: Palette.violet },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   fields: { flexDirection: 'row', gap: 12 },
   flex: { flex: 1 },
-  warning: { color: Palette.terracotta },
+  warning: { color: Palette.violet },
   error: { color: Palette.erreur },
 });

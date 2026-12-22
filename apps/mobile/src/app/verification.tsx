@@ -65,7 +65,7 @@ export default function VerificationScreen() {
       <ThemedText type="subtitle">Profil vérifié</ThemedText>
 
       {state?.state === 'verifie' && (
-        <View style={[styles.card, { backgroundColor: Palette.grege }]}>
+        <View style={[styles.card, { backgroundColor: Palette.lavande }]}>
           <VerifiedBadge size={32} />
           <ThemedText type="heading">Votre profil est vérifié</ThemedText>
           <ThemedText type="small">Vos convives voient le badge à côté de votre place. Merci pour la confiance.</ThemedText>
@@ -74,7 +74,7 @@ export default function VerificationScreen() {
       )}
 
       {state?.state === 'en-attente' && (
-        <View style={[styles.card, { backgroundColor: Palette.sable }]}>
+        <View style={[styles.card, { backgroundColor: Palette.citronPale }]}>
           <ThemedText type="heading">Merci, c’est envoyé</ThemedText>
           <ThemedText type="small">
             Notre équipe regarde votre selfie, en général sous 24 h. Il est supprimé dès la vérification faite.
@@ -97,7 +97,7 @@ export default function VerificationScreen() {
             </View>
           )}
 
-          <View style={[styles.card, { backgroundColor: Palette.cafe }]}>
+          <View style={[styles.card, { backgroundColor: Palette.encre }]}>
             <ThemedText type="eyebrow" style={styles.onDark}>
               Votre geste
             </ThemedText>
@@ -140,18 +140,18 @@ export default function VerificationScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Palette.lin },
+  screen: { flex: 1, backgroundColor: Palette.craie },
   content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 14, paddingBottom: Spacing.five },
   muted: { color: Palette.muted },
   card: { borderRadius: Radius.card, padding: 18, gap: 12 },
-  notice: { backgroundColor: Palette.blanc, borderRadius: Radius.tile, padding: 14, gap: 4, borderWidth: 1, borderColor: Palette.terracotta },
+  notice: { backgroundColor: Palette.blanc, borderRadius: Radius.tile, padding: 14, gap: 4, borderWidth: 1, borderColor: Palette.violet },
   onDark: { color: Palette.blanc },
-  onDarkMuted: { color: Palette.sable },
+  onDarkMuted: { color: Palette.citronPale },
   gesture: { color: Palette.blanc, fontFamily: Typo.display, fontSize: 26, lineHeight: 30 },
   other: { alignSelf: 'center', padding: 6 },
   points: { gap: 8 },
   point: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Palette.terracotta, marginTop: 6 },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Palette.violet, marginTop: 6 },
   flex: { flex: 1 },
   error: { color: Palette.erreur },
 });

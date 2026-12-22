@@ -15,8 +15,8 @@ export function Chip({ label, selected, onPress }: Props) {
       accessibilityState={{ selected }}
       style={[
         styles.chip,
-        { borderColor: selected ? Palette.cafe : theme.backgroundSelected, backgroundColor: Palette.blanc },
-        selected && { backgroundColor: Palette.cafe },
+        { borderColor: selected ? Palette.encre : theme.backgroundSelected, backgroundColor: Palette.blanc },
+        selected && { backgroundColor: Palette.encre },
       ]}
     >
       <ThemedText type="small" style={selected ? styles.textSelected : undefined}>
@@ -33,5 +33,5 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.three,
   },
-  textSelected: { color: '#ffffff' },
+  textSelected: { color: Palette.blanc },
 });

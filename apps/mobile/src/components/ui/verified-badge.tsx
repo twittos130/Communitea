@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Palette, Typo } from '@/constants/theme';
 
-/** Pastille « profil vérifié » : une coche terracotta dans un rond blanc. */
+/** Pastille « profil vérifié » : une coche violette dans un rond blanc. */
 export function VerifiedBadge({ size = 18 }: { size?: number }) {
   return (
     <View
@@ -16,6 +16,6 @@ export function VerifiedBadge({ size = 18 }: { size?: number }) {
 }
 
 const styles = StyleSheet.create({
-  badge: { backgroundColor: Palette.blanc, borderColor: Palette.terracotta, alignItems: 'center', justifyContent: 'center' },
-  check: { color: Palette.terracotta, fontFamily: Typo.bold },
+  badge: { backgroundColor: Palette.blanc, borderColor: Palette.violet, alignItems: 'center', justifyContent: 'center' },
+  check: { color: Palette.violet, fontFamily: Typo.bold },
 });

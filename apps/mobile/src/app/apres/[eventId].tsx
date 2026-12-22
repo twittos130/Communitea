@@ -71,7 +71,7 @@ export default function AfterOutingScreen() {
     return (
       <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
         <Stack.Screen options={{ title: '' }} />
-        <View style={[styles.card, { backgroundColor: Palette.sable }]}>
+        <View style={[styles.card, { backgroundColor: Palette.citronPale }]}>
           <ThemedText type="eyebrow">Merci</ThemedText>
           {mutual.length > 0 ? (
             <>
@@ -124,7 +124,7 @@ export default function AfterOutingScreen() {
               accessibilityState={{ checked: on }}
               accessibilityLabel={`J’aimerais revoir ${c.firstName}`}
             >
-              <Avatar size={44} initial={c.firstName.charAt(0)} background={on ? Palette.terracotta : Palette.taupe} color={on ? Palette.blanc : Palette.cafe} />
+              <Avatar size={44} initial={c.firstName.charAt(0)} background={on ? Palette.violet : Palette.brume} color={on ? Palette.blanc : Palette.encre} />
               <View style={styles.flex}>
                 <ThemedText style={styles.name}>{c.firstName}</ThemedText>
                 {c.originCountry && (
@@ -199,7 +199,7 @@ function ReportForm({
       <Stack.Screen options={{ title: '' }} />
       {sent ? (
         <>
-          <View style={[styles.card, { backgroundColor: Palette.grege }]}>
+          <View style={[styles.card, { backgroundColor: Palette.lavande }]}>
             <ThemedText type="heading">Merci de nous l’avoir dit</ThemedText>
             <ThemedText>
               {person.firstName} ne sera plus jamais à votre table. Notre équipe lit chaque signalement et reviendra vers
@@ -247,18 +247,18 @@ function joinNames(names: string[]): string {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Palette.lin },
+  screen: { flex: 1, backgroundColor: Palette.craie },
   content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 12, paddingBottom: Spacing.five },
   muted: { color: Palette.muted },
   card: { borderRadius: Radius.card, padding: 18, gap: 10 },
   person: { backgroundColor: Palette.blanc, borderRadius: Radius.tile, padding: 12, gap: 6, borderWidth: 2, borderColor: 'transparent' },
-  personOn: { borderColor: Palette.terracotta },
+  personOn: { borderColor: Palette.violet },
   personMain: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   flex: { flex: 1 },
   name: { fontFamily: Typo.displayBold, fontSize: 17 },
   check: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: Palette.creme },
-  checkOn: { backgroundColor: Palette.terracotta },
-  checkText: { fontSize: 20, lineHeight: 24, color: Palette.terracotta },
+  checkOn: { backgroundColor: Palette.violet },
+  checkText: { fontSize: 20, lineHeight: 24, color: Palette.violet },
   report: { color: Palette.muted, textDecorationLine: 'underline', alignSelf: 'flex-end' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   textarea: { minHeight: 96, textAlignVertical: 'top' },
