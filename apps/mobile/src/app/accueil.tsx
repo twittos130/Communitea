@@ -1,0 +1,207 @@
+import { ACTIVITIES, ACTIVITY_SHORT, countdownLabel, type ActivityType } from '@akinza/shared';
+import { Redirect, router } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Logo } from '@/components/brand/logo';
+import { ThemedText } from '@/components/themed-text';
+import { Avatar } from '@/components/table/avatar';
+import { Button } from '@/components/ui/button';
+import { MaxContentWidth, Palette, Radius, Spacing, Typo } from '@/constants/theme';
+import { useNow } from '@/hooks/use-now';
+import { formatDayAndHour, greeting } from '@/lib/format';
+import { getHomeSummary, getNextOuting, type HomeSummary, type Outing } from '@/lib/outings';
+import { useSession, useUserId } from '@/providers/session';
+
+const ACTIVITY_ORDER: ActivityType[] = ['diner', 'verre-cafe', 'sport', 'celebration'];
+const ACTIVITY_TINT: Record<ActivityType, string> = {
+  diner: Palette.sable,
+  'verre-cafe': Palette.grege,
+  sport: Palette.taupe,
+  celebration: Palette.creme,
+};
+
+export default function HomeScreen() {
+  const { loading: sessionLoading } = useSession();
+  const userId = useUserId();
+  const now = useNow();
+  const [summary, setSummary] = useState<HomeSummary | null>(null);
+  const [outing, setOuting] = useState<Outing | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const load = useCallback(async () => {
+    if (!userId) return;
+    try {
+      const [s, o] = await Promise.all([getHomeSummary(userId), getNextOuting(userId)]);
+      setSummary(s);
+      setOuting(o);
+      setError(null);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, [userId]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  if (!sessionLoading && !userId) return <Redirect href="/" />;
+
+  const firstName = summary?.firstName ?? '';
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={async () => {
+              setRefreshing(true);
+              await load();
+              setRefreshing(false);
+            }}
+          />
+        }
+      >
+        <View style={styles.header}>
+          <Logo size={30} />
+          <Avatar size={36} initial={firstName.charAt(0) || null} background={Palette.taupe} color={Palette.cafe} />
+        </View>
+
+        <ThemedText type="subtitle" style={styles.hello}>
+          {greeting(now)}
+          {firstName ? ` ${firstName}` : ''}
+        </ThemedText>
+
+        <View style={styles.stories} accessibilityRole="list">
+          {ACTIVITY_ORDER.map((a) => {
+            const open = summary?.openActivities.includes(a) ?? false;
+            return (
+              <View key={a} style={styles.story} accessible accessibilityLabel={`${ACTIVITIES[a]}${open ? ', sorties cette semaine' : ''}`}>
+                <View style={[styles.storyRing, { borderColor: open ? Palette.terracotta : 'transparent' }]}>
+                  <View style={[styles.storyDot, { backgroundColor: ACTIVITY_TINT[a] }]} />
+                </View>
+                <ThemedText type="small" style={[styles.storyLabel, !open && styles.muted]}>
+                  {ACTIVITY_SHORT[a]}
+                </ThemedText>
+              </View>
+            );
+          })}
+        </View>
+
+        {outing ? (
+          <View style={[styles.card, { backgroundColor: Palette.sable }]}>
+            <View style={styles.cardTop}>
+              <ThemedText type="eyebrow">Prochaine sortie</ThemedText>
+              <View style={styles.pill}>
+                <ThemedText style={styles.pillText}>{countdownLabel(outing.startsAt, now)}</ThemedText>
+              </View>
+            </View>
+            <View style={styles.cardMiddle}>
+              <View style={styles.flex}>
+                <ThemedText type="heading">
+                  {ACTIVITIES[outing.activity]}
+                  {'\n'}
+                  {formatDayAndHour(outing.startsAt)}
+                </ThemedText>
+                <ThemedText type="small" style={styles.place}>
+                  {outing.venue ? outing.venue.name : 'Lieu dévoilé la veille'}
+                </ThemedText>
+              </View>
+              <MiniTable />
+            </View>
+            {outing.status === 'placed' ? (
+              <Button
+                label="Voir ma table"
+                variant="light"
+                onPress={() => router.push({ pathname: '/table/[eventId]', params: { eventId: outing.eventId } })}
+              />
+            ) : (
+              <ThemedText type="small" style={styles.forming}>
+                Votre table se forme : vous la découvrirez la veille de la sortie.
+              </ThemedText>
+            )}
+          </View>
+        ) : (
+          <View style={[styles.card, { backgroundColor: Palette.sable }]}>
+            <ThemedText type="eyebrow">Prochaine sortie</ThemedText>
+            <ThemedText type="heading">Aucune sortie prévue pour l’instant</ThemedText>
+            <ThemedText type="small" style={styles.place}>
+              Les premières tables parisiennes ouvrent bientôt. Nous vous prévenons dès qu’une place vous attend.
+            </ThemedText>
+          </View>
+        )}
+
+        <View style={styles.grid}>
+          <View style={[styles.tile, { backgroundColor: Palette.grege }]}>
+            <ThemedText type="eyebrow">Mon cercle</ThemedText>
+            <ThemedText style={styles.tileValue}>{summary?.peopleMet ?? 0}</ThemedText>
+            <ThemedText type="small" style={styles.muted}>
+              {(summary?.peopleMet ?? 0) > 1 ? 'personnes rencontrées' : 'personne rencontrée'}
+            </ThemedText>
+          </View>
+          <View style={[styles.tile, { backgroundColor: Palette.blanc }]}>
+            <ThemedText type="eyebrow">{summary?.freeTrialAvailable ? 'Offert' : 'Abonnement'}</ThemedText>
+            <ThemedText style={styles.tileText}>
+              {summary?.freeTrialAvailable ? 'Votre 1re sortie est pour nous' : 'Sorties illimitées, 4,99 € par mois'}
+            </ThemedText>
+          </View>
+        </View>
+
+        {error && (
+          <ThemedText type="small" style={styles.error} accessibilityRole="alert">
+            {error}
+          </ThemedText>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+/** Petite table de six : le point terracotta, c'est vous. */
+function MiniTable() {
+  const pts = [0, 1, 2, 3, 4, 5].map((i) => {
+    const a = ((-90 + i * 60) * Math.PI) / 180;
+    return { left: 25 + 22 * Math.cos(a) - 7, top: 25 + 22 * Math.sin(a) - 7, me: i === 0 };
+  });
+  return (
+    <View style={styles.mini} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View style={styles.miniPlate} />
+      {pts.map((p, i) => (
+        <View key={i} style={[styles.miniSeat, { left: p.left, top: p.top, backgroundColor: p.me ? Palette.terracotta : Palette.blanc }]} />
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: Palette.lin },
+  content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 12, paddingBottom: Spacing.five },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.one },
+  hello: { paddingHorizontal: Spacing.one, marginTop: Spacing.two },
+  stories: { flexDirection: 'row', gap: 14, paddingHorizontal: Spacing.one, paddingVertical: Spacing.one },
+  story: { alignItems: 'center', gap: 6 },
+  storyRing: { width: 62, height: 62, borderRadius: 31, borderWidth: 2.5, padding: 3 },
+  storyDot: { flex: 1, borderRadius: 31 },
+  storyLabel: { fontSize: 12 },
+  card: { borderRadius: Radius.card, padding: 18, gap: 14 },
+  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  cardMiddle: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
+  flex: { flex: 1, gap: 8 },
+  pill: { backgroundColor: Palette.cafe, borderRadius: Radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
+  pillText: { color: Palette.blanc, fontFamily: Typo.bold, fontSize: 12, lineHeight: 16 },
+  place: { color: Palette.cafe },
+  forming: { color: Palette.muted },
+  grid: { flexDirection: 'row', gap: 12 },
+  tile: { flex: 1, borderRadius: Radius.card, padding: 16, gap: 6, minHeight: 116 },
+  tileValue: { fontFamily: Typo.display, fontSize: 30, lineHeight: 34 },
+  tileText: { fontFamily: Typo.displayBold, fontSize: 16, lineHeight: 20, marginTop: 'auto' },
+  muted: { color: Palette.muted },
+  error: { color: '#A12D1F' },
+  mini: { width: 50, height: 50 },
+  miniPlate: { position: 'absolute', left: 13, top: 13, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.6)' },
+  miniSeat: { position: 'absolute', width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: Palette.sable },
+});

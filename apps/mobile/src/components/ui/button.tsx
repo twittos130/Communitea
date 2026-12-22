@@ -1,19 +1,18 @@
 import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Accent, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { Accent, Palette, Radius, Typo } from '@/constants/theme';
 
 type Props = {
   label: string;
   onPress: () => void;
   disabled?: boolean;
   loading?: boolean;
-  variant?: 'primary' | 'secondary';
+  /** primary : terracotta · secondary : contour · light : fond blanc, posé sur un bloc coloré. */
+  variant?: 'primary' | 'secondary' | 'light';
 };
 
 export function Button({ label, onPress, disabled, loading, variant = 'primary' }: Props) {
-  const theme = useTheme();
   const primary = variant === 'primary';
   return (
     <Pressable
@@ -21,14 +20,17 @@ export function Button({ label, onPress, disabled, loading, variant = 'primary' 
       disabled={disabled || loading}
       accessibilityRole="button"
       accessibilityState={{ disabled: disabled || loading }}
-      style={[
+      style={({ pressed }) => [
         styles.button,
-        primary ? { backgroundColor: Accent } : { borderColor: theme.backgroundSelected, borderWidth: 1.5 },
+        variant === 'primary' && { backgroundColor: Accent },
+        variant === 'secondary' && styles.secondary,
+        variant === 'light' && { backgroundColor: Palette.blanc },
+        pressed && styles.pressed,
         (disabled || loading) && styles.disabled,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={primary ? '#ffffff' : Accent} />
+        <ActivityIndicator color={primary ? Palette.blanc : Accent} />
       ) : (
         <ThemedText style={[styles.label, primary && styles.labelPrimary]}>{label}</ThemedText>
       )}
@@ -37,8 +39,10 @@ export function Button({ label, onPress, disabled, loading, variant = 'primary' 
 }
 
 const styles = StyleSheet.create({
-  button: { borderRadius: Spacing.four, paddingVertical: Spacing.three, alignItems: 'center' },
+  button: { borderRadius: Radius.pill, minHeight: 52, paddingHorizontal: 22, alignItems: 'center', justifyContent: 'center' },
+  secondary: { borderColor: Palette.cafe, borderWidth: 1.5 },
+  pressed: { opacity: 0.85 },
   disabled: { opacity: 0.4 },
-  label: { fontWeight: 700 },
-  labelPrimary: { color: '#ffffff' },
+  label: { fontFamily: Typo.bold, fontSize: 15 },
+  labelPrimary: { color: Palette.blanc },
 });

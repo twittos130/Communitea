@@ -10,6 +10,14 @@ export const ACTIVITIES: Record<ActivityType, string> = {
   sport: 'Sport',
 };
 
+/** Libellés courts, pour les pastilles et les petits espaces. */
+export const ACTIVITY_SHORT: Record<ActivityType, string> = {
+  diner: 'Dîner',
+  'verre-cafe': 'Café',
+  celebration: 'Célébration',
+  sport: 'Sport',
+};
+
 /** File d'attente du matching : générale ou LGBT+. Jamais affichée aux autres membres. */
 export type Queue = 'general' | 'lgbt';
 
@@ -19,3 +27,4 @@ export type Gender = 'femme' | 'homme';
 export const TABLE_SIZE = 6;
 export const TABLE_MIN_SIZE = 4;
 export * from './dates';
+export * from './countdown';
