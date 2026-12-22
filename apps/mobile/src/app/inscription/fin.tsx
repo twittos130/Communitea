@@ -9,7 +9,7 @@ export default function DoneStep() {
       title="Bienvenue chez Akinza !"
       subtitle="Votre profil est prêt. Votre première sortie est offerte pendant votre premier mois."
       primaryLabel="Découvrir les sorties"
-      onPrimary={() => router.replace('/')}
+      onPrimary={() => router.replace('/accueil')}
     >
       <ThemedText themeColor="textSecondary">
         Nous lançons Akinza à Paris. Les premières sorties arrivent bientôt : nous vous préviendrons dès qu'une table

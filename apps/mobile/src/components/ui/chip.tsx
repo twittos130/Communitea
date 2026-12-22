@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Accent, Spacing } from '@/constants/theme';
+import { Palette, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type Props = { label: string; selected: boolean; onPress: () => void };
@@ -15,8 +15,8 @@ export function Chip({ label, selected, onPress }: Props) {
       accessibilityState={{ selected }}
       style={[
         styles.chip,
-        { borderColor: selected ? Accent : theme.backgroundSelected },
-        selected && { backgroundColor: Accent },
+        { borderColor: selected ? Palette.cafe : theme.backgroundSelected, backgroundColor: Palette.blanc },
+        selected && { backgroundColor: Palette.cafe },
       ]}
     >
       <ThemedText type="small" style={selected ? styles.textSelected : undefined}>

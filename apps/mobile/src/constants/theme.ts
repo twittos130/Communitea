@@ -7,22 +7,35 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
-export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
+/**
+ * Palette « Sable et terracotta » retenue le 22/12/2026 (planche de design Akinza).
+ * Une seule couleur forte, la terracotta, réservée au cœur du logo, aux boutons
+ * et au compte à rebours ; les blocs se distinguent par des nuances de sable.
+ */
+export const Palette = {
+  lin: '#F3EFE8', // fond
+  blanc: '#FFFFFF', // cartes
+  cafe: '#201C18', // texte, encre
+  terracotta: '#B0532F', // accent
+  sable: '#E9DCCB', // bloc « prochaine sortie »
+  grege: '#E4DDD2', // bloc « table »
+  taupe: '#DAD2C3', // pastilles, silhouettes
+  muted: '#776D62', // texte secondaire
+  line: '#E6E0D6', // séparateurs
+  creme: '#EDE7DD', // champs, onglets
 } as const;
+
+// L'identité est pensée en clair : le mode sombre reprend la même palette
+// (app.json force "userInterfaceStyle": "light").
+const light = {
+  text: Palette.cafe,
+  background: Palette.lin,
+  backgroundElement: Palette.blanc,
+  backgroundSelected: Palette.line,
+  textSecondary: Palette.muted,
+};
+
+export const Colors = { light, dark: light } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
@@ -64,5 +77,20 @@ export const Spacing = {
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
 
-/** Couleur principale d'Akinza (provisoire, en attendant l'identité visuelle). */
-export const Accent = '#C2562F';
+/** Couleur principale d'Akinza : terracotta. */
+export const Accent = Palette.terracotta;
+
+/**
+ * Familles chargées par expo-font dans le layout racine (@expo-google-fonts).
+ * Avec une police personnalisée, la graisse se choisit par la famille, pas par fontWeight.
+ */
+export const Typo = {
+  display: 'Gabarito_800ExtraBold',
+  displayBold: 'Gabarito_700Bold',
+  regular: 'Inter_400Regular',
+  medium: 'Inter_500Medium',
+  semibold: 'Inter_600SemiBold',
+  bold: 'Inter_700Bold',
+} as const;
+
+export const Radius = { card: 24, tile: 16, pill: 999 } as const;

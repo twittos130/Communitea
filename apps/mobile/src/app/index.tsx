@@ -1,26 +1,42 @@
-import { router } from 'expo-router';
-import { StyleSheet } from 'react-native';
+import { Redirect, router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { LogoMark } from '@/components/brand/logo';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { Button } from '@/components/ui/button';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Palette, Spacing, Typo } from '@/constants/theme';
+import { hasProfile } from '@/lib/outings';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useSession } from '@/providers/session';
 
 export default function WelcomeScreen() {
   const { session, loading } = useSession();
+  const [profileReady, setProfileReady] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (!session) {
+      setProfileReady(null);
+      return;
+    }
+    hasProfile(session.user.id)
+      .then(setProfileReady)
+      .catch(() => setProfileReady(false));
+  }, [session]);
+
+  if (session && profileReady) return <Redirect href="/accueil" />;
 
   return (
-    <ThemedView style={styles.container}>
+    <View style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.hero}>
-          <ThemedText type="title">Akinza</ThemedText>
+        <View style={styles.hero}>
+          <LogoMark size={72} />
+          <ThemedText style={styles.word}>akinza</ThemedText>
           <ThemedText style={styles.tagline}>
-            Rencontrez les vôtres : des sorties à six avec des personnes qui partagent vos racines et votre foi.
+            Des sorties à six avec des personnes qui partagent vos racines et votre foi.
           </ThemedText>
-        </ThemedView>
+        </View>
 
         {!isSupabaseConfigured && (
           <ThemedText type="small" themeColor="textSecondary">
@@ -30,17 +46,17 @@ export default function WelcomeScreen() {
 
         <Button
           label={session ? 'Continuer mon inscription' : 'Je commence'}
-          loading={loading}
+          loading={loading || (session !== null && profileReady === null)}
           disabled={!isSupabaseConfigured}
           onPress={() => router.push(session ? '/inscription/identite' : '/connexion')}
         />
       </SafeAreaView>
-    </ThemedView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, flexDirection: 'row', justifyContent: 'center' },
+  container: { flex: 1, flexDirection: 'row', justifyContent: 'center', backgroundColor: Palette.lin },
   safeArea: {
     flex: 1,
     maxWidth: MaxContentWidth,
@@ -49,5 +65,6 @@ const styles = StyleSheet.create({
     gap: Spacing.four,
   },
   hero: { flex: 1, justifyContent: 'center', gap: Spacing.three },
-  tagline: { fontSize: 20, lineHeight: 28 },
+  word: { fontFamily: Typo.display, fontSize: 56, lineHeight: 60, letterSpacing: -1.5 },
+  tagline: { fontSize: 20, lineHeight: 28, color: Palette.cafe },
 });
