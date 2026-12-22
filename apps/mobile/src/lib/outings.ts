@@ -76,6 +76,8 @@ export type Companion = {
   originCountry: string | null;
   ageFrom: number;
   languages: LanguageCode[];
+  /** Profil vérifié par selfie : badge à côté de la place. */
+  verified: boolean;
 };
 
 /** Les autres convives de la table du membre pour cette sortie (vide tant que le matching n'est pas fait). */
@@ -89,6 +91,7 @@ export async function getTableCompanions(eventId: string): Promise<Companion[]> 
     origin_country: string | null;
     age_from: number;
     languages: LanguageCode[];
+    verified?: boolean;
   }[]).map((r) => ({
     seat: r.seat,
     revealed: r.revealed,
@@ -96,6 +99,7 @@ export async function getTableCompanions(eventId: string): Promise<Companion[]> 
     originCountry: r.origin_country,
     ageFrom: r.age_from,
     languages: r.languages,
+    verified: r.verified ?? false,
   }));
 }
 
