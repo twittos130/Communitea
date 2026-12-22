@@ -1,0 +1,54 @@
+# À chaque fusion sur main qui touche la base ou les fonctions Edge, GitHub applique
+# les migrations manquantes au projet Supabase et redéploie les fonctions.
+#
+# Mise en place (une fois), dans Settings > Secrets and variables > Actions du dépôt :
+#   - secret SUPABASE_ACCESS_TOKEN : jeton créé sur https://supabase.com/dashboard/account/tokens
+#   - secret SUPABASE_DB_PASSWORD  : mot de passe de la base (Project Settings > Database)
+# Avant la première exécution, l'historique des migrations du projet doit être à jour
+# (voir « Base de données » dans le README : `supabase migration repair`).
+
+name: Supabase
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/migrations/**"
+      - "supabase/functions/**"
+      - "supabase/config.jsonc"
+      - ".github/workflows/supabase.yml"
+  # Permet aussi de lancer le déploiement à la main, depuis l'onglet Actions.
+  workflow_dispatch:
+
+# Deux fusions rapprochées s'exécutent l'une après l'autre, jamais en même temps.
+concurrency:
+  group: supabase-deploy
+  cancel-in-progress: false
+
+env:
+  # Référence du projet Supabase (début de son URL). Pas un secret.
+  SUPABASE_PROJECT_ID: ayhjkypfqgnftscvkxvv
+  SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+  SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+
+jobs:
+  deploy:
+    name: Migrations et fonctions Edge
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          # Même version que dans package.json.
+          version: 3.7.0
+
+      - name: Relier le projet
+        run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
+
+      - name: Appliquer les migrations manquantes
+        run: supabase db push --remote
+
+      - name: Déployer les fonctions Edge
+        # --use-api : empaquetage côté Supabase, sans Docker sur le runner.
+        run: supabase functions deploy --use-api

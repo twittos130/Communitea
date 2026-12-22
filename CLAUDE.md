@@ -30,6 +30,10 @@ Plan complet : https://claude.ai/artifact/D8tU71Q4v7pbbQo56tHFh5
 - `pnpm typecheck` : vérification TypeScript
 - `pnpm seed:generate` : régénère `supabase/seed.sql` après une modification des référentiels
 - `pnpm matching:bundle` : régénère la copie de l'algorithme pour la fonction Edge `matching` après une modification de `packages/matching`
+- `pnpm supabase <commande>` : CLI Supabase (`supabase/config.jsonc` décrit la base locale ; le projet en ligne est relié avec `link`)
+- `pnpm db:push` : applique au projet relié les migrations qu'il n'a pas encore reçues. En temps normal ce n'est pas nécessaire :
+  l'action GitHub `.github/workflows/supabase.yml` le fait à chaque fusion sur `main`, et redéploie les fonctions Edge.
+  Jamais `supabase config push` sans `config diff` avant.
 - Ajouter une dépendance à l'appli : `cd apps/mobile && npx expo install <paquet>`
 
 ## Règles
@@ -38,7 +42,11 @@ Plan complet : https://claude.ai/artifact/D8tU71Q4v7pbbQo56tHFh5
   - elles vivent uniquement dans `sensitive_profiles`, jamais dans `profiles` ;
   - jamais dans les logs, l'analytics, les messages d'erreur ou l'espace restaurateur ;
   - elles ne sont demandées qu'après l'écran de consentement explicite, et chaque consentement est tracé dans `consents`.
-- Row Level Security activée sur chaque nouvelle table, avec une politique explicite.
+- Row Level Security activée sur chaque nouvelle table, avec une politique explicite, et les privilèges du rôle
+  `authenticated` accordés au plus juste (`grant`), sinon Postgres refuse tout avant même la RLS.
+- Tout changement de la base passe par un fichier `supabase/migrations/<AAAAMMJJHHMMSS>_<nom>.sql`, jamais par
+  SQL Editor à la main : l'action GitHub l'applique à la fusion sur `main`. Un fichier déjà fusionné ne se modifie
+  plus, on en ajoute un nouveau.
 - Matching : religion souhaitée (racine de l'arbre) et file LGBT+ sont des critères stricts, jamais relâchés.
   La région d'origine est indicative. Chaque règle de matching a un test dans `packages/matching`.
 - Les référentiels (religions, pays, régions) ne sont jamais codés en dur ailleurs que dans `packages/shared`.

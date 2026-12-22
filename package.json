@@ -11,11 +11,19 @@
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
     "seed:generate": "pnpm --filter @akinza/shared exec tsx ../../scripts/generate-seed.ts",
-    "matching:bundle": "node scripts/bundle-matching.mjs"
+    "matching:bundle": "node scripts/bundle-matching.mjs",
+    "supabase": "supabase",
+    "db:push": "supabase db push --remote"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
+    "supabase": "^3.7.0",
     "turbo": "^2.5.0",
     "typescript": "~6.0.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "supabase"
+    ]
   }
 }
