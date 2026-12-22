@@ -19,6 +19,7 @@ import {
   type OpenEvent,
 } from '@/lib/bookings';
 import { formatDayAndHour } from '@/lib/format';
+import { registerForPush } from '@/lib/notifications';
 import { useSession, useUserId } from '@/providers/session';
 
 const ORDER: ActivityType[] = ['diner', 'verre-cafe', 'sport', 'celebration'];
@@ -73,6 +74,8 @@ export default function OutingsScreen() {
     try {
       const result = await bookEvent(event.id);
       if (result.ok) {
+        // Le bon moment pour demander : la table se formera et nous voulons pouvoir prévenir.
+        registerForPush({ ask: true });
         setNotice({
           text: result.freeTrial
             ? 'C’est réservé, et c’est offert ! Votre table vous sera dévoilée petit à petit.'

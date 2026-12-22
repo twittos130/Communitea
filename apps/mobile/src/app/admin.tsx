@@ -1,6 +1,7 @@
 import { ACTIVITIES, ACTIVITY_SHORT, BOOKING_CLOSES_HOURS, COUNTRIES, type ActivityType } from '@akinza/shared';
 import { Redirect, Stack } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
+import { Image } from 'expo-image';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -12,7 +13,10 @@ import {
   UNPLACED_LABEL,
   confirmEvent,
   createEvent,
+  getPendingVerifications,
   getReports,
+  reviewVerification,
+  type PendingVerification,
   handleReport,
   type AdminReport,
   getMatchingReview,
@@ -22,6 +26,7 @@ import {
   type ReviewMember,
 } from '@/lib/admin';
 import { REPORT_REASONS } from '@/lib/after';
+import { GESTURES } from '@/lib/verification';
 import { formatShortDate, parseParisDateTime } from '@/lib/format';
 import { useSession, useUserId } from '@/providers/session';
 
@@ -34,15 +39,17 @@ export default function AdminScreen() {
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [events, setEvents] = useState<ReviewEvent[]>([]);
   const [reports, setReports] = useState<AdminReport[]>([]);
+  const [verifications, setVerifications] = useState<(PendingVerification & { photoUrl: string | null })[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      const [ev, rp] = await Promise.all([getMatchingReview(), getReports()]);
+      const [ev, rp, vf] = await Promise.all([getMatchingReview(), getReports(), getPendingVerifications()]);
       setEvents(ev);
       setReports(rp);
+      setVerifications(vf);
       setError(null);
     } catch (e) {
       setError((e as Error).message);
@@ -93,6 +100,42 @@ export default function AdminScreen() {
         Le matching tourne chaque heure et prépare les sorties qui commencent dans moins de 48 h. Les membres ne voient
         leur table qu’après votre validation.
       </ThemedText>
+
+      {verifications.length > 0 && (
+        <>
+          <ThemedText type="heading" style={styles.section}>
+            Selfies à vérifier
+          </ThemedText>
+          {verifications.map((v) => (
+            <View key={v.id} style={[styles.table, styles.reportCard]}>
+              <ThemedText style={styles.tableTitle}>
+                {v.firstName} · {v.gender === 'femme' ? 'F' : 'H'} · {v.age} ans
+              </ThemedText>
+              <ThemedText type="small">Geste demandé : {GESTURES[v.gesture] ?? v.gesture}</ThemedText>
+              {v.photoUrl ? (
+                <Image source={{ uri: v.photoUrl }} style={styles.selfie} contentFit="cover" accessibilityLabel={`Selfie de ${v.firstName}`} />
+              ) : (
+                <ThemedText type="small" style={styles.muted}>
+                  Photo indisponible.
+                </ThemedText>
+              )}
+              <Button label="Valider le profil" loading={busy === v.id} onPress={() => act(v.id, (id) => reviewVerification(id, true, null))} />
+              <View style={styles.rejectRow}>
+                {(['photo', 'geste', 'profil'] as const).map((r) => (
+                  <View key={r} style={styles.flex}>
+                    <Button
+                      label={r === 'photo' ? 'Floue' : r === 'geste' ? 'Sans geste' : 'Incohérent'}
+                      variant="light"
+                      disabled={busy === v.id}
+                      onPress={() => act(v.id, (id) => reviewVerification(id, false, r))}
+                    />
+                  </View>
+                ))}
+              </View>
+            </View>
+          ))}
+        </>
+      )}
 
       {reports.length > 0 && (
         <>
@@ -275,6 +318,8 @@ const styles = StyleSheet.create({
   tableTitle: { fontFamily: Typo.displayBold, fontSize: 16 },
   muted: { color: Palette.muted },
   section: { marginTop: Spacing.two },
+  selfie: { width: '100%', aspectRatio: 3 / 4, borderRadius: Radius.tile, backgroundColor: Palette.creme },
+  rejectRow: { flexDirection: 'row', gap: 8 },
   reportCard: { gap: 8, borderWidth: 1, borderColor: Palette.terracotta },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   fields: { flexDirection: 'row', gap: 12 },

@@ -33,7 +33,21 @@
           "imageWidth": 76
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-notifications",
+        {
+          "color": "#B0532F"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Akinza utilise l’appareil photo pour le selfie de vérification de votre profil.",
+          "photosPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
