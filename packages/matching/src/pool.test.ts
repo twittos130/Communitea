@@ -45,6 +45,19 @@ describe('matchEvent', () => {
     for (const t of result.tables) expect(t.memberIds.filter((id) => previous.includes(id)).length).toBeLessThan(6);
   });
 
+  it('réunit de préférence deux personnes qui veulent se revoir', () => {
+    // 12 personnes déjà rencontrées deux à deux : seules a et b se sont choisies mutuellement.
+    const rows = Array.from({ length: 12 }, () => row());
+    const all = rows.map((r) => r.id);
+    for (const r of rows) r.met_before = all.filter((id) => id !== r.id);
+    const [a, b] = [rows[0]!, rows[7]!];
+    a.wants_to_see_again = [b.id];
+    b.wants_to_see_again = [a.id];
+    const result = matchEvent(rows);
+    const tableOfA = result.tables.find((t) => t.memberIds.includes(a.id))!;
+    expect(tableOfA.memberIds).toContain(b.id);
+  });
+
   it('ne produit aucun texte sensible dans le résumé journalisable', () => {
     const summary = summarize(matchEvent(Array.from({ length: 7 }, () => row())));
     expect(summary).toEqual({ tables: 1, placed: 6, unplaced: 1 });

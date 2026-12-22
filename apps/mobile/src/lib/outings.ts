@@ -76,6 +76,8 @@ export type Companion = {
   originCountry: string | null;
   ageFrom: number;
   languages: LanguageCode[];
+  /** Profil vérifié par selfie : badge à côté de la place. */
+  verified: boolean;
 };
 
 /** Les autres convives de la table du membre pour cette sortie (vide tant que le matching n'est pas fait). */
@@ -89,6 +91,7 @@ export async function getTableCompanions(eventId: string): Promise<Companion[]> 
     origin_country: string | null;
     age_from: number;
     languages: LanguageCode[];
+    verified?: boolean;
   }[]).map((r) => ({
     seat: r.seat,
     revealed: r.revealed,
@@ -96,13 +99,14 @@ export async function getTableCompanions(eventId: string): Promise<Companion[]> 
     originCountry: r.origin_country,
     ageFrom: r.age_from,
     languages: r.languages,
+    verified: r.verified ?? false,
   }));
 }
 
 export type HomeSummary = {
   firstName: string;
   languages: LanguageCode[];
-  /** Personnes rencontrées : 5 par sortie à laquelle le membre a participé (approximation v1). */
+  /** Personnes rencontrées : 5 par sortie passée où le membre avait une table (approximation v1). */
   peopleMet: number;
   /** La 1re sortie est offerte pendant le premier mois, si elle n'a pas encore servi. */
   freeTrialAvailable: boolean;
@@ -114,7 +118,12 @@ export async function getHomeSummary(userId: string): Promise<HomeSummary> {
   const in7days = new Date(Date.now() + 7 * 24 * 3600_000).toISOString();
   const [profile, attended, trial, events] = await Promise.all([
     supabase.from('profiles').select('first_name, languages, created_at').eq('id', userId).maybeSingle(),
-    supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('status', 'attended'),
+    supabase
+      .from('bookings')
+      .select('id, event:events!inner(starts_at)', { count: 'exact', head: true })
+      .eq('user_id', userId)
+      .in('status', ['placed', 'attended'])
+      .lt('event.starts_at', new Date().toISOString()),
     supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('is_free_trial', true).neq('status', 'cancelled'),
     supabase.from('events').select('activity').eq('status', 'open').gt('starts_at', new Date().toISOString()).lt('starts_at', in7days),
   ]);

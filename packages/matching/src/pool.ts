@@ -21,6 +21,8 @@ export type PoolRow = {
   age: number;
   blocked: string[] | null;
   met_before: string[] | null;
+  /** Membres que ce membre a dit vouloir revoir (écran après la sortie). */
+  wants_to_see_again?: string[] | null;
 };
 
 const KNOWN_LANGUAGES = new Set<string>(Object.keys(LANGUAGES));
@@ -37,6 +39,7 @@ export function toCandidate(row: PoolRow): Candidate {
     age: row.age,
     blocked: row.blocked ?? [],
     metBefore: row.met_before ?? [],
+    wantsToSeeAgain: row.wants_to_see_again ?? [],
   };
 }
 

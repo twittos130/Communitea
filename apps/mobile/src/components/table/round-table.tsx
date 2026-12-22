@@ -2,6 +2,7 @@ import { TABLE_SIZE } from '@akinza/shared';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/table/avatar';
+import { VerifiedBadge } from '@/components/ui/verified-badge';
 import { Palette, Typo } from '@/constants/theme';
 import type { Companion } from '@/lib/outings';
 
@@ -50,12 +51,19 @@ export function RoundTable({ companions, myInitial, size = 280 }: Props) {
       {others.map((c, i) => (
         <View key={c ? `c${c.seat}` : `vide${i}`} style={[styles.seat, place(i + 1)]}>
           {c ? (
-            <Avatar
-              size={seat}
-              initial={c.revealed && c.firstName ? c.firstName.charAt(0) : null}
-              background={c.revealed ? Palette.cafe : Palette.taupe}
-              ring={Palette.blanc}
-            />
+            <View>
+              <Avatar
+                size={seat}
+                initial={c.revealed && c.firstName ? c.firstName.charAt(0) : null}
+                background={c.revealed ? Palette.cafe : Palette.taupe}
+                ring={Palette.blanc}
+              />
+              {c.verified && (
+                <View style={styles.badge}>
+                  <VerifiedBadge size={18} />
+                </View>
+              )}
+            </View>
           ) : (
             <View style={[styles.empty, { width: seat, height: seat, borderRadius: seat / 2 }]} />
           )}
@@ -71,7 +79,10 @@ export function RoundTable({ companions, myInitial, size = 280 }: Props) {
 function describe(companions: Companion[]): string {
   const n = companions.length;
   if (n === 0) return 'Votre table est en cours de constitution.';
-  return `Table de ${n + 1} personnes : vous et ${n} autre${n > 1 ? 's' : ''} convive${n > 1 ? 's' : ''}.`;
+  const verified = companions.filter((c) => c.verified).length;
+  return `Table de ${n + 1} personnes : vous et ${n} autre${n > 1 ? 's' : ''} convive${n > 1 ? 's' : ''}${
+    verified > 0 ? `, dont ${verified} au profil vérifié` : ''
+  }.`;
 }
 
 const styles = StyleSheet.create({
@@ -86,6 +97,7 @@ const styles = StyleSheet.create({
   plateTitle: { fontFamily: Typo.display, fontSize: 20, color: Palette.cafe },
   plateSub: { fontFamily: Typo.medium, fontSize: 11, color: Palette.muted },
   seat: { position: 'absolute', width: SEAT_BOX, alignItems: 'center' },
+  badge: { position: 'absolute', right: -4, bottom: -2 },
   label: { marginTop: 4, width: SEAT_BOX, textAlign: 'center', fontFamily: Typo.semibold, fontSize: 11, color: Palette.muted },
   me: { color: Palette.terracotta, fontFamily: Typo.bold },
   empty: { borderWidth: 2, borderStyle: 'dashed', borderColor: Palette.taupe },

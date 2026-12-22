@@ -12,6 +12,10 @@ import { MaxContentWidth, Palette, Radius, Spacing, Typo } from '@/constants/the
 import { useNow } from '@/hooks/use-now';
 import { formatDayAndHour, greeting } from '@/lib/format';
 import { isAdmin } from '@/lib/admin';
+import { getPendingFeedback, type PendingFeedback } from '@/lib/after';
+import { registerForPush } from '@/lib/notifications';
+import { getVerification, type VerificationState } from '@/lib/verification';
+import { VerifiedBadge } from '@/components/ui/verified-badge';
 import { getHomeSummary, getNextOuting, type HomeSummary, type Outing } from '@/lib/outings';
 import { useSession, useUserId } from '@/providers/session';
 
@@ -32,13 +36,22 @@ export default function HomeScreen() {
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [admin, setAdmin] = useState(false);
+  const [feedback, setFeedback] = useState<PendingFeedback | null>(null);
+  const [verification, setVerification] = useState<VerificationState | null>(null);
 
   const load = useCallback(async () => {
     if (!userId) return;
     try {
-      const [s, o] = await Promise.all([getHomeSummary(userId), getNextOuting(userId)]);
+      const [s, o, f, v] = await Promise.all([
+        getHomeSummary(userId),
+        getNextOuting(userId),
+        getPendingFeedback(),
+        getVerification(),
+      ]);
       setSummary(s);
       setOuting(o);
+      setFeedback(f);
+      setVerification(v);
       setError(null);
     } catch (e) {
       setError((e as Error).message);
@@ -50,7 +63,10 @@ export default function HomeScreen() {
   }, [load]);
 
   useEffect(() => {
-    if (userId) isAdmin().then(setAdmin);
+    if (!userId) return;
+    isAdmin().then(setAdmin);
+    // Sans rien demander : met à jour l'appareil si les notifications sont déjà autorisées.
+    registerForPush({ ask: false });
   }, [userId]);
 
   if (!sessionLoading && !userId) return <Redirect href="/" />;
@@ -74,7 +90,14 @@ export default function HomeScreen() {
       >
         <View style={styles.header}>
           <Logo size={30} />
-          <Avatar size={36} initial={firstName.charAt(0) || null} background={Palette.taupe} color={Palette.cafe} />
+          <Pressable onPress={() => router.push('/verification')} accessibilityRole="button" accessibilityLabel="Vérification du profil">
+            <Avatar size={36} initial={firstName.charAt(0) || null} background={Palette.taupe} color={Palette.cafe} />
+            {verification?.state === 'verifie' && (
+              <View style={styles.headerBadge}>
+                <VerifiedBadge size={16} />
+              </View>
+            )}
+          </Pressable>
         </View>
 
         <ThemedText type="subtitle" style={styles.hello}>
@@ -103,6 +126,24 @@ export default function HomeScreen() {
             );
           })}
         </View>
+
+        {feedback && (
+          <View style={[styles.card, { backgroundColor: Palette.cafe }]}>
+            <ThemedText type="eyebrow" style={styles.onDark}>
+              Votre {ACTIVITY_SHORT[feedback.activity].toLowerCase()} de {formatDayAndHour(feedback.startsAt).split(',')[0]}
+            </ThemedText>
+            <ThemedText type="heading" style={styles.onDark}>
+              Qui aimeriez-vous revoir ?
+            </ThemedText>
+            <Button
+              label="Donner mon avis"
+              variant="light"
+              onPress={() =>
+                router.push({ pathname: '/apres/[eventId]', params: { eventId: feedback.eventId, activite: feedback.activity } })
+              }
+            />
+          </View>
+        )}
 
         {outing ? (
           <View style={[styles.card, { backgroundColor: Palette.sable }]}>
@@ -156,13 +197,17 @@ export default function HomeScreen() {
         )}
 
         <View style={styles.grid}>
-          <View style={[styles.tile, { backgroundColor: Palette.grege }]}>
+          <Pressable
+            style={[styles.tile, { backgroundColor: Palette.grege }]}
+            accessibilityRole="button"
+            onPress={() => router.push('/cercle')}
+          >
             <ThemedText type="eyebrow">Mon cercle</ThemedText>
             <ThemedText style={styles.tileValue}>{summary?.peopleMet ?? 0}</ThemedText>
             <ThemedText type="small" style={styles.muted}>
               {(summary?.peopleMet ?? 0) > 1 ? 'personnes rencontrées' : 'personne rencontrée'}
             </ThemedText>
-          </View>
+          </Pressable>
           <Pressable
             style={[styles.tile, { backgroundColor: Palette.blanc }]}
             accessibilityRole="button"
@@ -174,6 +219,18 @@ export default function HomeScreen() {
             </ThemedText>
           </Pressable>
         </View>
+
+        {(verification?.state === 'aucune' || verification?.state === 'refuse') && (
+          <Pressable style={styles.verify} onPress={() => router.push('/verification')} accessibilityRole="button">
+            <VerifiedBadge size={28} />
+            <View style={styles.flex}>
+              <ThemedText type="smallBold">Faites vérifier votre profil</ThemedText>
+              <ThemedText type="small" style={styles.muted}>
+                Un selfie, relu par notre équipe : vos convives verront le badge.
+              </ThemedText>
+            </View>
+          </Pressable>
+        )}
 
         {outing && <Button label="Réserver une autre sortie" variant="secondary" onPress={() => router.push('/sorties')} />}
 
@@ -228,6 +285,9 @@ const styles = StyleSheet.create({
   tileValue: { fontFamily: Typo.display, fontSize: 30, lineHeight: 34 },
   tileText: { fontFamily: Typo.displayBold, fontSize: 16, lineHeight: 20, marginTop: 'auto' },
   muted: { color: Palette.muted },
+  onDark: { color: Palette.blanc },
+  headerBadge: { position: 'absolute', right: -4, bottom: -4 },
+  verify: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: Palette.blanc, borderRadius: Radius.card, padding: 16 },
   error: { color: Palette.erreur },
   mini: { width: 50, height: 50 },
   miniPlate: { position: 'absolute', left: 13, top: 13, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.6)' },
