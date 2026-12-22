@@ -65,7 +65,7 @@ export default function VerificationScreen() {
       <ThemedText type="subtitle">Profil vérifié</ThemedText>
 
       {state?.state === 'verifie' && (
-        <View style={[styles.card, { backgroundColor: Palette.lavande }]}>
+        <View style={[styles.card, { backgroundColor: Palette.rose }]}>
           <VerifiedBadge size={32} />
           <ThemedText type="heading">Votre profil est vérifié</ThemedText>
           <ThemedText type="small">Vos convives voient le badge à côté de votre place. Merci pour la confiance.</ThemedText>
@@ -144,14 +144,14 @@ const styles = StyleSheet.create({
   content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 14, paddingBottom: Spacing.five },
   muted: { color: Palette.muted },
   card: { borderRadius: Radius.card, padding: 18, gap: 12 },
-  notice: { backgroundColor: Palette.blanc, borderRadius: Radius.tile, padding: 14, gap: 4, borderWidth: 1, borderColor: Palette.violet },
+  notice: { backgroundColor: Palette.blanc, borderRadius: Radius.tile, padding: 14, gap: 4, borderWidth: 1, borderColor: Palette.bordeaux },
   onDark: { color: Palette.blanc },
   onDarkMuted: { color: Palette.citronPale },
   gesture: { color: Palette.blanc, fontFamily: Typo.display, fontSize: 26, lineHeight: 30 },
   other: { alignSelf: 'center', padding: 6 },
   points: { gap: 8 },
   point: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Palette.violet, marginTop: 6 },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Palette.bordeaux, marginTop: 6 },
   flex: { flex: 1 },
   error: { color: Palette.erreur },
 });

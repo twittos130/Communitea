@@ -320,10 +320,10 @@ const styles = StyleSheet.create({
   section: { marginTop: Spacing.two },
   selfie: { width: '100%', aspectRatio: 3 / 4, borderRadius: Radius.tile, backgroundColor: Palette.creme },
   rejectRow: { flexDirection: 'row', gap: 8 },
-  reportCard: { gap: 8, borderWidth: 1, borderColor: Palette.violet },
+  reportCard: { gap: 8, borderWidth: 1, borderColor: Palette.bordeaux },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   fields: { flexDirection: 'row', gap: 12 },
   flex: { flex: 1 },
-  warning: { color: Palette.violet },
+  warning: { color: Palette.bordeaux },
   error: { color: Palette.erreur },
 });

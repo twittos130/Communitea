@@ -43,7 +43,7 @@ Plan complet : https://claude.ai/artifact/D8tU71Q4v7pbbQo56tHFh5
   La région d'origine est indicative. Chaque règle de matching a un test dans `packages/matching`.
 - Les référentiels (religions, pays, régions) ne sont jamais codés en dur ailleurs que dans `packages/shared`.
 - Textes de l'interface en français, ton chaleureux, tutoiement interdit (vouvoiement).
-- Design : palette « Citron et lavande » (Bento) et typos Gabarito (titres) + Inter (texte), définies dans
+- Design : palette « Citron et bordeaux » (Bento) et typos Gabarito (titres) + Inter (texte), définies dans
   `apps/mobile/src/constants/theme.ts` (`Palette`, `Typo`, `Radius`). Pas de couleur en dur ailleurs.
   Planche de design : https://claude.ai/artifact/3jeGtSJctMLVfwr3mLniZE
 - L'appli s'inspire des mécaniques de Timeleft mais ne reprend ni son nom, ni ses visuels, ni ses textes.

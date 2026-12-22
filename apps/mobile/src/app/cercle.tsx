@@ -46,7 +46,7 @@ export default function CircleScreen() {
 
       {circle?.map((m, i) => (
         <View key={i} style={styles.row}>
-          <Avatar size={44} initial={m.firstName.charAt(0)} background={Palette.violet} color={Palette.blanc} />
+          <Avatar size={44} initial={m.firstName.charAt(0)} background={Palette.bordeaux} color={Palette.blanc} />
           <View style={styles.flex}>
             <ThemedText style={styles.name}>{m.firstName}</ThemedText>
             <ThemedText type="small" style={styles.muted}>

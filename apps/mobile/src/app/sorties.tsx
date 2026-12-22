@@ -25,7 +25,7 @@ import { useSession, useUserId } from '@/providers/session';
 const ORDER: ActivityType[] = ['diner', 'verre-cafe', 'sport', 'celebration'];
 const TINT: Record<ActivityType, string> = {
   diner: Palette.citronPale,
-  'verre-cafe': Palette.lavande,
+  'verre-cafe': Palette.rose,
   sport: Palette.brume,
   celebration: Palette.creme,
 };
@@ -138,7 +138,7 @@ export default function OutingsScreen() {
       </ThemedText>
 
       {rights && (
-        <View style={[styles.rights, { backgroundColor: rights === 'aucun' ? Palette.blanc : Palette.lavande }]}>
+        <View style={[styles.rights, { backgroundColor: rights === 'aucun' ? Palette.blanc : Palette.rose }]}>
           <ThemedText type="eyebrow">{rights === 'offert' ? 'Offert' : rights === 'abonne' ? 'Abonnement' : 'Sans abonnement'}</ThemedText>
           <ThemedText style={styles.rightsText}>
             {rights === 'offert'

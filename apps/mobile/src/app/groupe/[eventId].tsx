@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   author: { color: Palette.muted, marginLeft: 12, marginTop: 6 },
   bubble: { maxWidth: '82%', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 9, gap: 2 },
   bubbleOther: { backgroundColor: Palette.blanc, borderBottomLeftRadius: 6 },
-  bubbleMine: { backgroundColor: Palette.violet, borderBottomRightRadius: 6 },
+  bubbleMine: { backgroundColor: Palette.bordeaux, borderBottomRightRadius: 6 },
   time: { fontSize: 11, lineHeight: 14, color: Palette.muted, alignSelf: 'flex-end' },
   timeMine: { color: Palette.citronPale },
   composer: {
@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: Palette.encre,
   },
-  send: { width: 44, height: 44, borderRadius: 22, backgroundColor: Palette.violet, alignItems: 'center', justifyContent: 'center' },
+  send: { width: 44, height: 44, borderRadius: 22, backgroundColor: Palette.bordeaux, alignItems: 'center', justifyContent: 'center' },
   sendText: { color: Palette.blanc, fontFamily: Typo.bold, fontSize: 20, lineHeight: 24 },
   disabled: { opacity: 0.4 },
   closed: { textAlign: 'center', padding: Spacing.two },
