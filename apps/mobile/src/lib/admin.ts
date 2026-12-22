@@ -1,0 +1,54 @@
+/**
+ * Espace admin : relecture et validation des tables proposées par le matching automatique.
+ *
+ * Les fonctions serveur vérifient elles-mêmes que l'appelant est admin (table `admins`).
+ * Elles ne renvoient jamais la religion ni l'orientation : seulement prénom, âge, genre, pays.
+ */
+import type { ActivityType, Gender } from '@akinza/shared';
+
+import { supabase } from '@/lib/supabase';
+
+const GENERIC_ERROR = 'Une erreur est survenue. Vérifiez votre connexion et réessayez.';
+
+export type ReviewMember = { firstName: string; gender: Gender; age: number; originCountry: string | null };
+
+export type ReviewTable = { id: string; score: number; warnings: string[]; members: ReviewMember[] };
+
+export type UnplacedReason = 'pool-too-small' | 'no-compatible-table' | 'profil-incomplet';
+
+export type ReviewEvent = {
+  eventId: string;
+  activity: ActivityType;
+  startsAt: string;
+  hasVenue: boolean;
+  tables: ReviewTable[];
+  unplaced: { firstName: string; reason: UnplacedReason }[];
+};
+
+export const UNPLACED_LABEL: Record<UnplacedReason, string> = {
+  'pool-too-small': 'pas assez de monde dans son groupe',
+  'no-compatible-table': 'aucune table compatible',
+  'profil-incomplet': 'profil incomplet',
+};
+
+export async function isAdmin(): Promise<boolean> {
+  const { data, error } = await supabase.rpc('is_admin');
+  if (error) return false;
+  return data === true;
+}
+
+export async function getMatchingReview(): Promise<ReviewEvent[]> {
+  const { data, error } = await supabase.rpc('admin_matching_review');
+  if (error) throw new Error(GENERIC_ERROR);
+  return (data ?? []) as ReviewEvent[];
+}
+
+export async function confirmEvent(eventId: string): Promise<void> {
+  const { error } = await supabase.rpc('admin_confirm_event', { p_event: eventId });
+  if (error) throw new Error(GENERIC_ERROR);
+}
+
+export async function rerunMatching(eventId: string): Promise<void> {
+  const { error } = await supabase.rpc('admin_rerun_matching', { p_event: eventId });
+  if (error) throw new Error(GENERIC_ERROR);
+}

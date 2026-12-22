@@ -23,6 +23,7 @@ export const Palette = {
   muted: '#776D62', // texte secondaire
   line: '#E6E0D6', // séparateurs
   creme: '#EDE7DD', // champs, onglets
+  erreur: '#A12D1F', // messages d'erreur
 } as const;
 
 // L'identité est pensée en clair : le mode sombre reprend la même palette

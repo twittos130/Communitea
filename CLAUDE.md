@@ -17,6 +17,7 @@ Plan complet : https://claude.ai/artifact/D8tU71Q4v7pbbQo56tHFh5
 - `packages/shared` : référentiels (arbre des religions, régions, pays, langues) et types communs.
   C'est la source de vérité ; `supabase/seed.sql` en est généré.
 - `packages/matching` : algorithme de matching v1 + tests.
+- `supabase/functions/matching` : fonction Edge lancée chaque heure par pg_cron ; les tables proposées attendent la validation d'un admin (voir son README).
 - `supabase/migrations` : schéma Postgres + Row Level Security.
 - `apps/pro` (à venir) : Next.js pour l'espace restaurateur et l'admin.
 
@@ -28,6 +29,7 @@ Plan complet : https://claude.ai/artifact/D8tU71Q4v7pbbQo56tHFh5
 - `pnpm test` : tests de tous les paquets
 - `pnpm typecheck` : vérification TypeScript
 - `pnpm seed:generate` : régénère `supabase/seed.sql` après une modification des référentiels
+- `pnpm matching:bundle` : régénère la copie de l'algorithme pour la fonction Edge `matching` après une modification de `packages/matching`
 - Ajouter une dépendance à l'appli : `cd apps/mobile && npx expo install <paquet>`
 
 ## Règles
