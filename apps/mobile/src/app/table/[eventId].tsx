@@ -113,5 +113,5 @@ const styles = StyleSheet.create({
   tablePanel: { backgroundColor: Palette.grege, borderRadius: Radius.card + 2, alignItems: 'center', paddingVertical: 14 },
   note: { backgroundColor: Palette.sable, borderRadius: Radius.tile + 2, padding: 14 },
   noteText: { color: Palette.cafe, lineHeight: 19 },
-  error: { color: '#A12D1F' },
+  error: { color: Palette.erreur },
 });

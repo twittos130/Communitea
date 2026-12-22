@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { MaxContentWidth, Palette, Radius, Spacing, Typo } from '@/constants/theme';
 import { useNow } from '@/hooks/use-now';
 import { formatDayAndHour, greeting } from '@/lib/format';
+import { isAdmin } from '@/lib/admin';
 import { getHomeSummary, getNextOuting, type HomeSummary, type Outing } from '@/lib/outings';
 import { useSession, useUserId } from '@/providers/session';
 
@@ -30,6 +31,7 @@ export default function HomeScreen() {
   const [outing, setOuting] = useState<Outing | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [admin, setAdmin] = useState(false);
 
   const load = useCallback(async () => {
     if (!userId) return;
@@ -46,6 +48,10 @@ export default function HomeScreen() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    if (userId) isAdmin().then(setAdmin);
+  }, [userId]);
 
   if (!sessionLoading && !userId) return <Redirect href="/" />;
 
@@ -107,13 +113,20 @@ export default function HomeScreen() {
                   {'\n'}
                   {formatDayAndHour(outing.startsAt)}
                 </ThemedText>
-                <ThemedText type="small" style={styles.place}>
-                  {outing.venue ? outing.venue.name : 'Lieu dévoilé la veille'}
-                </ThemedText>
+                {outing.status !== 'unplaced' && (
+                  <ThemedText type="small" style={styles.place}>
+                    {outing.venue ? outing.venue.name : 'Lieu dévoilé la veille'}
+                  </ThemedText>
+                )}
               </View>
               <MiniTable />
             </View>
-            {outing.status === 'placed' ? (
+            {outing.status === 'unplaced' ? (
+              <ThemedText type="small" style={styles.place}>
+                Nous n’avons pas pu réunir une table pour cette sortie. Nous en sommes désolés et espérons vous
+                retrouver à la prochaine.
+              </ThemedText>
+            ) : outing.status === 'placed' ? (
               <Button
                 label="Voir ma table"
                 variant="light"
@@ -150,6 +163,8 @@ export default function HomeScreen() {
             </ThemedText>
           </View>
         </View>
+
+        {admin && <Button label="Tables à valider" variant="secondary" onPress={() => router.push('/admin')} />}
 
         {error && (
           <ThemedText type="small" style={styles.error} accessibilityRole="alert">
@@ -200,7 +215,7 @@ const styles = StyleSheet.create({
   tileValue: { fontFamily: Typo.display, fontSize: 30, lineHeight: 34 },
   tileText: { fontFamily: Typo.displayBold, fontSize: 16, lineHeight: 20, marginTop: 'auto' },
   muted: { color: Palette.muted },
-  error: { color: '#A12D1F' },
+  error: { color: Palette.erreur },
   mini: { width: 50, height: 50 },
   miniPlate: { position: 'absolute', left: 13, top: 13, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.6)' },
   miniSeat: { position: 'absolute', width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: Palette.sable },

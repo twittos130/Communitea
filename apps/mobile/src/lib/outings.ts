@@ -22,25 +22,25 @@ export type Outing = {
   eventId: string;
   activity: ActivityType;
   startsAt: Date;
-  /** booked : en attente du matching · placed : une table vous est attribuée. */
-  status: 'booked' | 'placed';
+  /** booked : en attente du matching · placed : une table vous est attribuée · unplaced : aucune table possible. */
+  status: 'booked' | 'placed' | 'unplaced';
   /** Lisible seulement à partir de la veille (règle de la base). */
   venue: Venue | null;
 };
 
 type BookingRow = {
   id: string;
-  status: 'booked' | 'placed';
+  status: 'booked' | 'placed' | 'unplaced';
   event: { id: string; activity: ActivityType; starts_at: string; venue_id: string | null } | null;
 };
 
-/** Prochaine sortie réservée ou confirmée, ou null s'il n'y en a pas. */
+/** Prochaine sortie réservée, confirmée ou sans table, ou null s'il n'y en a pas. */
 export async function getNextOuting(userId: string): Promise<Outing | null> {
   const { data, error } = await supabase
     .from('bookings')
     .select('id, status, event:events(id, activity, starts_at, venue_id)')
     .eq('user_id', userId)
-    .in('status', ['booked', 'placed'])
+    .in('status', ['booked', 'placed', 'unplaced'])
     .returns<BookingRow[]>();
   check(error);
 

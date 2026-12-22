@@ -10,9 +10,11 @@
     "web": "pnpm --filter mobile web",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
-    "seed:generate": "pnpm --filter @akinza/shared exec tsx ../../scripts/generate-seed.ts"
+    "seed:generate": "pnpm --filter @akinza/shared exec tsx ../../scripts/generate-seed.ts",
+    "matching:bundle": "node scripts/bundle-matching.mjs"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "turbo": "^2.5.0",
     "typescript": "~6.0.3"
   }
