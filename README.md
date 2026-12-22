@@ -17,8 +17,10 @@ pnpm test
 
 1. Créez un projet sur [supabase.com](https://supabase.com), en région Europe (Paris ou Frankfurt).
 2. Dans **SQL Editor**, exécutez dans l'ordre les fichiers de `supabase/migrations/`, puis `supabase/seed.sql`.
-3. Dans **Authentication > Emails > Magic Link**, remplacez le modèle par un texte qui contient le code,
+3. Dans **Authentication > Emails > Templates**, remplacez **les deux** modèles **Confirm signup**
+   (1re connexion d'une adresse) et **Magic Link** (connexions suivantes) par un texte qui contient le code,
    par exemple : `Votre code Akinza : {{ .Token }}` (sinon Supabase envoie un lien au lieu d'un code).
+   Vérifiez que **Authentication > Providers > Email > Email OTP Length** vaut 6.
 4. Copiez `apps/mobile/.env.example` en `apps/mobile/.env` et renseignez l'URL du projet et la clé
    « publishable » (**Project Settings > API Keys**). Ce fichier n'est jamais envoyé sur GitHub.
 5. Relancez `pnpm dev` ou `pnpm web`.

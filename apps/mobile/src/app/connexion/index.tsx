@@ -23,6 +23,15 @@ export default function SignInScreen() {
       router.push({ pathname: '/connexion/code', params: { email: email.trim().toLowerCase() } });
     });
 
+  // Développement uniquement : session anonyme Supabase pour tester l'appli sans recevoir d'e-mail.
+  // Nécessite « Allow anonymous sign-ins » dans Supabase. Le bouton n'existe pas dans l'appli publiée.
+  const devSignIn = () =>
+    run(async () => {
+      const { error: authError } = await supabase.auth.signInAnonymously();
+      if (authError) throw new Error('Connexion de test refusée : activez les connexions anonymes dans Supabase.');
+      router.replace('/');
+    });
+
   return (
     <StepScreen
       title="Votre adresse e-mail"
@@ -32,6 +41,8 @@ export default function SignInScreen() {
       primaryDisabled={!valid}
       loading={loading}
       error={error}
+      secondaryLabel={__DEV__ ? 'Continuer sans e-mail (test)' : undefined}
+      onSecondary={__DEV__ ? devSignIn : undefined}
     >
       <TextField
         label="E-mail"
