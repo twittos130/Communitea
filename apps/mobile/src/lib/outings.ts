@@ -11,8 +11,11 @@ import { supabase } from '@/lib/supabase';
 
 const GENERIC_ERROR = 'Une erreur est survenue. Vérifiez votre connexion et réessayez.';
 
-function check(error: { message: string } | null): void {
-  if (error) throw new Error(GENERIC_ERROR);
+function check(error: { code?: string; message: string } | null): void {
+  if (!error) return;
+  // En développement seulement : code et message Postgres, jamais `details` (peut contenir la ligne).
+  if (__DEV__) console.warn(`[supabase] ${error.code ?? '?'} ${error.message}`);
+  throw new Error(GENERIC_ERROR);
 }
 
 export type Venue = { name: string; address: string };

@@ -14,8 +14,12 @@ export type ConsentKind = 'religion' | 'orientation' | 'cgu';
 /** Message affiché à l'utilisateur, sans détail technique ni donnée sensible. */
 const GENERIC_ERROR = "Une erreur est survenue. Vérifiez votre connexion et réessayez.";
 
-function check(error: { message: string } | null): void {
-  if (error) throw new Error(GENERIC_ERROR);
+function check(error: { code?: string; message: string } | null): void {
+  if (!error) return;
+  // En développement seulement : le code et le message Postgres (jamais `details`, qui peut
+  // contenir la ligne en cours, donc des données sensibles).
+  if (__DEV__) console.warn(`[supabase] ${error.code ?? '?'} ${error.message}`);
+  throw new Error(GENERIC_ERROR);
 }
 
 export async function saveIdentity(userId: string, input: { firstName: string; birthDate: string; gender: Gender }) {
