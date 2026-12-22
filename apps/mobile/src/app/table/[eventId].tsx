@@ -1,10 +1,11 @@
 import { ACTIVITIES, countdown, LANGUAGES, type LanguageCode } from '@akinza/shared';
-import { Redirect, Stack, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { RoundTable } from '@/components/table/round-table';
+import { Button } from '@/components/ui/button';
 import { MaxContentWidth, Palette, Radius, Spacing, Typo } from '@/constants/theme';
 import { useNow } from '@/hooks/use-now';
 import { formatHour, formatShortDate } from '@/lib/format';
@@ -76,6 +77,10 @@ export default function TableScreen() {
           {shared.length > 0 && ` Langue${shared.length > 1 ? 's' : ''} en commun : ${shared.map((l) => LANGUAGES[l].toLowerCase()).join(', ')}.`}
         </ThemedText>
       </View>
+
+      {revealed && eventId && (
+        <Button label="Ouvrir le groupe" onPress={() => router.push({ pathname: '/groupe/[eventId]', params: { eventId } })} />
+      )}
 
       {error && (
         <ThemedText type="small" style={styles.error} accessibilityRole="alert">

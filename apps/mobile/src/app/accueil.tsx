@@ -13,6 +13,7 @@ import { useNow } from '@/hooks/use-now';
 import { formatDayAndHour, greeting } from '@/lib/format';
 import { isAdmin } from '@/lib/admin';
 import { getPendingFeedback, type PendingFeedback } from '@/lib/after';
+import { registerForPush } from '@/lib/notifications';
 import { getHomeSummary, getNextOuting, type HomeSummary, type Outing } from '@/lib/outings';
 import { useSession, useUserId } from '@/providers/session';
 
@@ -53,7 +54,10 @@ export default function HomeScreen() {
   }, [load]);
 
   useEffect(() => {
-    if (userId) isAdmin().then(setAdmin);
+    if (!userId) return;
+    isAdmin().then(setAdmin);
+    // Sans rien demander : met à jour l'appareil si les notifications sont déjà autorisées.
+    registerForPush({ ask: false });
   }, [userId]);
 
   if (!sessionLoading && !userId) return <Redirect href="/" />;

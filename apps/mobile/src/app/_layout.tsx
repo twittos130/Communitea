@@ -6,6 +6,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 
 import { Palette } from '@/constants/theme';
+import { useNotificationNavigation } from '@/lib/notifications';
 import { SessionProvider } from '@/providers/session';
 
 SplashScreen.preventAutoHideAsync();
@@ -25,6 +26,7 @@ export default function RootLayout() {
     Inter_700Bold,
   });
   const ready = fontsLoaded || fontError !== null;
+  useNotificationNavigation();
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();

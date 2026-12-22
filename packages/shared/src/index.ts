@@ -34,3 +34,4 @@ export const BOOKING_CLOSES_HOURS = 48;
 
 /** Prix de l'abonnement, affiché dans l'appli (le montant facturé est défini dans Stripe). */
 export const SUBSCRIPTION_PRICE_LABEL = '4,99 € par mois';
+export * from './questions';
