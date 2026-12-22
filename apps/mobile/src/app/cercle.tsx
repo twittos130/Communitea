@@ -35,7 +35,7 @@ export default function CircleScreen() {
       </ThemedText>
 
       {circle && circle.length === 0 && (
-        <View style={[styles.card, { backgroundColor: Palette.sable }]}>
+        <View style={[styles.card, { backgroundColor: Palette.citronPale }]}>
           <ThemedText type="heading">Votre cercle se construit</ThemedText>
           <ThemedText type="small">
             Après chaque sortie, dites-nous qui vous aimeriez revoir. Quand l’envie est réciproque, la personne apparaît ici.
@@ -46,7 +46,7 @@ export default function CircleScreen() {
 
       {circle?.map((m, i) => (
         <View key={i} style={styles.row}>
-          <Avatar size={44} initial={m.firstName.charAt(0)} background={Palette.terracotta} color={Palette.blanc} />
+          <Avatar size={44} initial={m.firstName.charAt(0)} background={Palette.violet} color={Palette.blanc} />
           <View style={styles.flex}>
             <ThemedText style={styles.name}>{m.firstName}</ThemedText>
             <ThemedText type="small" style={styles.muted}>
@@ -68,7 +68,7 @@ export default function CircleScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Palette.lin },
+  screen: { flex: 1, backgroundColor: Palette.craie },
   content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 12, paddingBottom: Spacing.five },
   muted: { color: Palette.muted },
   card: { borderRadius: Radius.card, padding: 18, gap: 10 },

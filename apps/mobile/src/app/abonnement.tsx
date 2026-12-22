@@ -64,7 +64,7 @@ export default function SubscriptionScreen() {
       <Stack.Screen options={{ title: '' }} />
       <ThemedText type="subtitle">Abonnement</ThemedText>
 
-      <View style={[styles.card, { backgroundColor: subscribed ? Palette.grege : Palette.sable }]}>
+      <View style={[styles.card, { backgroundColor: subscribed ? Palette.lavande : Palette.citronPale }]}>
         <ThemedText type="eyebrow">{subscribed ? 'Votre abonnement' : 'Akinza illimité'}</ThemedText>
         <ThemedText style={styles.price}>{SUBSCRIPTION_PRICE_LABEL}</ThemedText>
         {subscribed && sub?.currentPeriodEnd && (
@@ -109,13 +109,13 @@ export default function SubscriptionScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Palette.lin },
+  screen: { flex: 1, backgroundColor: Palette.craie },
   content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 14, paddingBottom: Spacing.five },
   card: { borderRadius: Radius.card, padding: 18, gap: 12 },
   price: { fontFamily: Typo.display, fontSize: 30, lineHeight: 34 },
   perks: { gap: 8, marginVertical: 4 },
   perk: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Palette.terracotta, marginTop: 6 },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Palette.violet, marginTop: 6 },
   flex: { flex: 1 },
   muted: { color: Palette.muted },
   error: { color: Palette.erreur },

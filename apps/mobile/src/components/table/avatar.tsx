@@ -13,7 +13,7 @@ type Props = {
 };
 
 /** Pastille de convive : silhouette avant la révélation, initiale ensuite. */
-export function Avatar({ size = 48, initial, background = Palette.taupe, color = Palette.blanc, ring }: Props) {
+export function Avatar({ size = 48, initial, background = Palette.brume, color = Palette.blanc, ring }: Props) {
   return (
     <View
       style={[

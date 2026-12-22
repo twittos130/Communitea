@@ -55,7 +55,7 @@ export async function registerForPush({ ask }: { ask: boolean }): Promise<void> 
     await Notifications.setNotificationChannelAsync('default', {
       name: 'Akinza',
       importance: Notifications.AndroidImportance.DEFAULT,
-      lightColor: Palette.terracotta,
+      lightColor: Palette.violet,
     });
   }
 

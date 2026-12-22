@@ -21,9 +21,9 @@ import { useSession, useUserId } from '@/providers/session';
 
 const ACTIVITY_ORDER: ActivityType[] = ['diner', 'verre-cafe', 'sport', 'celebration'];
 const ACTIVITY_TINT: Record<ActivityType, string> = {
-  diner: Palette.sable,
-  'verre-cafe': Palette.grege,
-  sport: Palette.taupe,
+  diner: Palette.citronPale,
+  'verre-cafe': Palette.lavande,
+  sport: Palette.brume,
   celebration: Palette.creme,
 };
 
@@ -91,7 +91,7 @@ export default function HomeScreen() {
         <View style={styles.header}>
           <Logo size={30} />
           <Pressable onPress={() => router.push('/verification')} accessibilityRole="button" accessibilityLabel="Vérification du profil">
-            <Avatar size={36} initial={firstName.charAt(0) || null} background={Palette.taupe} color={Palette.cafe} />
+            <Avatar size={36} initial={firstName.charAt(0) || null} background={Palette.brume} color={Palette.encre} />
             {verification?.state === 'verifie' && (
               <View style={styles.headerBadge}>
                 <VerifiedBadge size={16} />
@@ -116,7 +116,7 @@ export default function HomeScreen() {
                 accessibilityLabel={`${ACTIVITIES[a]}${open ? ', sorties cette semaine' : ''}`}
                 onPress={() => router.push({ pathname: '/sorties', params: { activite: a } })}
               >
-                <View style={[styles.storyRing, { borderColor: open ? Palette.terracotta : 'transparent' }]}>
+                <View style={[styles.storyRing, { borderColor: open ? Palette.violet : 'transparent' }]}>
                   <View style={[styles.storyDot, { backgroundColor: ACTIVITY_TINT[a] }]} />
                 </View>
                 <ThemedText type="small" style={[styles.storyLabel, !open && styles.muted]}>
@@ -128,7 +128,7 @@ export default function HomeScreen() {
         </View>
 
         {feedback && (
-          <View style={[styles.card, { backgroundColor: Palette.cafe }]}>
+          <View style={[styles.card, { backgroundColor: Palette.encre }]}>
             <ThemedText type="eyebrow" style={styles.onDark}>
               Votre {ACTIVITY_SHORT[feedback.activity].toLowerCase()} de {formatDayAndHour(feedback.startsAt).split(',')[0]}
             </ThemedText>
@@ -146,7 +146,7 @@ export default function HomeScreen() {
         )}
 
         {outing ? (
-          <View style={[styles.card, { backgroundColor: Palette.sable }]}>
+          <View style={[styles.card, { backgroundColor: Palette.citronPale }]}>
             <View style={styles.cardTop}>
               <ThemedText type="eyebrow">Prochaine sortie</ThemedText>
               <View style={styles.pill}>
@@ -186,7 +186,7 @@ export default function HomeScreen() {
             )}
           </View>
         ) : (
-          <View style={[styles.card, { backgroundColor: Palette.sable }]}>
+          <View style={[styles.card, { backgroundColor: Palette.citronPale }]}>
             <ThemedText type="eyebrow">Prochaine sortie</ThemedText>
             <ThemedText type="heading">Aucune sortie prévue</ThemedText>
             <ThemedText type="small" style={styles.place}>
@@ -198,7 +198,7 @@ export default function HomeScreen() {
 
         <View style={styles.grid}>
           <Pressable
-            style={[styles.tile, { backgroundColor: Palette.grege }]}
+            style={[styles.tile, { backgroundColor: Palette.lavande }]}
             accessibilityRole="button"
             onPress={() => router.push('/cercle')}
           >
@@ -246,7 +246,7 @@ export default function HomeScreen() {
   );
 }
 
-/** Petite table de six : le point terracotta, c'est vous. */
+/** Petite table de six : le point violet, c'est vous. */
 function MiniTable() {
   const pts = [0, 1, 2, 3, 4, 5].map((i) => {
     const a = ((-90 + i * 60) * Math.PI) / 180;
@@ -256,14 +256,14 @@ function MiniTable() {
     <View style={styles.mini} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={styles.miniPlate} />
       {pts.map((p, i) => (
-        <View key={i} style={[styles.miniSeat, { left: p.left, top: p.top, backgroundColor: p.me ? Palette.terracotta : Palette.blanc }]} />
+        <View key={i} style={[styles.miniSeat, { left: p.left, top: p.top, backgroundColor: p.me ? Palette.violet : Palette.blanc }]} />
       ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: Palette.lin },
+  safe: { flex: 1, backgroundColor: Palette.craie },
   content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 12, paddingBottom: Spacing.five },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.one },
   hello: { paddingHorizontal: Spacing.one, marginTop: Spacing.two },
@@ -276,9 +276,9 @@ const styles = StyleSheet.create({
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   cardMiddle: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
   flex: { flex: 1, gap: 8 },
-  pill: { backgroundColor: Palette.cafe, borderRadius: Radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
+  pill: { backgroundColor: Palette.encre, borderRadius: Radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
   pillText: { color: Palette.blanc, fontFamily: Typo.bold, fontSize: 12, lineHeight: 16 },
-  place: { color: Palette.cafe },
+  place: { color: Palette.encre },
   forming: { color: Palette.muted },
   grid: { flexDirection: 'row', gap: 12 },
   tile: { flex: 1, borderRadius: Radius.card, padding: 16, gap: 6, minHeight: 116 },
@@ -291,5 +291,5 @@ const styles = StyleSheet.create({
   error: { color: Palette.erreur },
   mini: { width: 50, height: 50 },
   miniPlate: { position: 'absolute', left: 13, top: 13, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.6)' },
-  miniSeat: { position: 'absolute', width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: Palette.sable },
+  miniSeat: { position: 'absolute', width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: Palette.citronPale },
 });

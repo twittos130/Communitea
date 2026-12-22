@@ -56,7 +56,7 @@ export default function WelcomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, flexDirection: 'row', justifyContent: 'center', backgroundColor: Palette.lin },
+  container: { flex: 1, flexDirection: 'row', justifyContent: 'center', backgroundColor: Palette.craie },
   safeArea: {
     flex: 1,
     maxWidth: MaxContentWidth,
@@ -66,5 +66,5 @@ const styles = StyleSheet.create({
   },
   hero: { flex: 1, justifyContent: 'center', gap: Spacing.three },
   word: { fontFamily: Typo.display, fontSize: 56, lineHeight: 60, letterSpacing: -1.5 },
-  tagline: { fontSize: 20, lineHeight: 28, color: Palette.cafe },
+  tagline: { fontSize: 20, lineHeight: 28, color: Palette.encre },
 });

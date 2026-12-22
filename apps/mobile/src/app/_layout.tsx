@@ -13,7 +13,7 @@ SplashScreen.preventAutoHideAsync();
 
 const navigationTheme = {
   ...DefaultTheme,
-  colors: { ...DefaultTheme.colors, background: Palette.lin, card: Palette.lin, text: Palette.cafe, primary: Palette.terracotta },
+  colors: { ...DefaultTheme.colors, background: Palette.craie, card: Palette.craie, text: Palette.encre, primary: Palette.violet },
 };
 
 export default function RootLayout() {

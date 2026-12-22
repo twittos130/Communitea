@@ -8,29 +8,32 @@ import '@/global.css';
 import { Platform } from 'react-native';
 
 /**
- * Palette « Sable et terracotta » retenue le 22/12/2026 (planche de design Akinza).
- * Une seule couleur forte, la terracotta, réservée au cœur du logo, aux boutons
- * et au compte à rebours ; les blocs se distinguent par des nuances de sable.
+ * Palette « Citron et lavande » (direction Bento), retenue le 22/12/2026.
+ * Le citron, couleur de l'amitié et de l'énergie, porte les actions (boutons, compte à rebours) ;
+ * le violet lavande, plus lisible sur fond clair, signale (anneaux, cœurs, badges, « vous »).
+ * Les blocs alternent citron pâle et lavande ; une encre presque noire garde l'ensemble adulte.
+ * Sur le citron, le texte est toujours à l'encre (le blanc y serait illisible).
  */
 export const Palette = {
-  lin: '#F3EFE8', // fond
+  craie: '#F8F5F0', // fond
   blanc: '#FFFFFF', // cartes
-  cafe: '#201C18', // texte, encre
-  terracotta: '#B0532F', // accent
-  sable: '#E9DCCB', // bloc « prochaine sortie »
-  grege: '#E4DDD2', // bloc « table »
-  taupe: '#DAD2C3', // pastilles, silhouettes
-  muted: '#776D62', // texte secondaire
-  line: '#E6E0D6', // séparateurs
-  creme: '#EDE7DD', // champs, onglets
-  erreur: '#A12D1F', // messages d'erreur
+  encre: '#1B1A2E', // texte
+  citron: '#FFD92E', // action principale
+  violet: '#5B4BD6', // accents, « vous », cœurs, badges
+  citronPale: '#FFF3C4', // bloc « prochaine sortie »
+  lavande: '#E4DFFF', // bloc « table »
+  brume: '#DCD8E6', // pastilles, silhouettes
+  muted: '#6C6A7C', // texte secondaire
+  line: '#E7E3EA', // séparateurs
+  creme: '#F1EDE7', // champs, onglets
+  erreur: '#B3261E', // messages d'erreur
 } as const;
 
 // L'identité est pensée en clair : le mode sombre reprend la même palette
 // (app.json force "userInterfaceStyle": "light").
 const light = {
-  text: Palette.cafe,
-  background: Palette.lin,
+  text: Palette.encre,
+  background: Palette.craie,
   backgroundElement: Palette.blanc,
   backgroundSelected: Palette.line,
   textSecondary: Palette.muted,
@@ -78,8 +81,8 @@ export const Spacing = {
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
 
-/** Couleur principale d'Akinza : terracotta. */
-export const Accent = Palette.terracotta;
+/** Couleur d'action d'Akinza : citron (texte à l'encre dessus). */
+export const Accent = Palette.citron;
 
 /**
  * Familles chargées par expo-font dans le layout racine (@expo-google-fonts).

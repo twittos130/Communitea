@@ -6,7 +6,7 @@ import { Palette, Typo } from '@/constants/theme';
 type MarkProps = { size?: number; heart?: string; roots?: string; strokeWidth?: number };
 
 /** Le cœur qui prend racine : symbole d'Akinza. */
-export function LogoMark({ size = 32, heart = Palette.terracotta, roots = Palette.cafe, strokeWidth = 7 }: MarkProps) {
+export function LogoMark({ size = 32, heart = Palette.violet, roots = Palette.encre, strokeWidth = 7 }: MarkProps) {
   // Les props d'accessibilité vont sur un View : react-native-svg les passerait telles quelles
   // au <svg> du navigateur, ce que React refuse sur le web.
   return (
@@ -32,7 +32,7 @@ export function LogoMark({ size = 32, heart = Palette.terracotta, roots = Palett
 }
 
 /** Symbole + nom « akinza », pour les en-têtes. */
-export function Logo({ size = 28, color = Palette.cafe }: { size?: number; color?: string }) {
+export function Logo({ size = 28, color = Palette.encre }: { size?: number; color?: string }) {
   return (
     <View style={styles.row} accessible accessibilityRole="header" accessibilityLabel="Akinza">
       <LogoMark size={size} />

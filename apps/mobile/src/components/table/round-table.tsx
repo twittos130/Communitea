@@ -44,7 +44,7 @@ export function RoundTable({ companions, myInitial, size = 280 }: Props) {
       </View>
 
       <View style={[styles.seat, place(0)]}>
-        <Avatar size={seat} initial={myInitial} background={Palette.terracotta} ring={Palette.blanc} />
+        <Avatar size={seat} initial={myInitial} background={Palette.violet} ring={Palette.blanc} />
         <Text style={[styles.label, styles.me]}>Vous</Text>
       </View>
 
@@ -55,7 +55,7 @@ export function RoundTable({ companions, myInitial, size = 280 }: Props) {
               <Avatar
                 size={seat}
                 initial={c.revealed && c.firstName ? c.firstName.charAt(0) : null}
-                background={c.revealed ? Palette.cafe : Palette.taupe}
+                background={c.revealed ? Palette.encre : Palette.brume}
                 ring={Palette.blanc}
               />
               {c.verified && (
@@ -90,15 +90,15 @@ const styles = StyleSheet.create({
     position: 'absolute',
     backgroundColor: Palette.blanc,
     borderWidth: 10,
-    borderColor: Palette.sable,
+    borderColor: Palette.citronPale,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  plateTitle: { fontFamily: Typo.display, fontSize: 20, color: Palette.cafe },
+  plateTitle: { fontFamily: Typo.display, fontSize: 20, color: Palette.encre },
   plateSub: { fontFamily: Typo.medium, fontSize: 11, color: Palette.muted },
   seat: { position: 'absolute', width: SEAT_BOX, alignItems: 'center' },
   badge: { position: 'absolute', right: -4, bottom: -2 },
   label: { marginTop: 4, width: SEAT_BOX, textAlign: 'center', fontFamily: Typo.semibold, fontSize: 11, color: Palette.muted },
-  me: { color: Palette.terracotta, fontFamily: Typo.bold },
-  empty: { borderWidth: 2, borderStyle: 'dashed', borderColor: Palette.taupe },
+  me: { color: Palette.violet, fontFamily: Typo.bold },
+  empty: { borderWidth: 2, borderStyle: 'dashed', borderColor: Palette.brume },
 });

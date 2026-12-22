@@ -24,9 +24,9 @@ import { useSession, useUserId } from '@/providers/session';
 
 const ORDER: ActivityType[] = ['diner', 'verre-cafe', 'sport', 'celebration'];
 const TINT: Record<ActivityType, string> = {
-  diner: Palette.sable,
-  'verre-cafe': Palette.grege,
-  sport: Palette.taupe,
+  diner: Palette.citronPale,
+  'verre-cafe': Palette.lavande,
+  sport: Palette.brume,
   celebration: Palette.creme,
 };
 
@@ -138,7 +138,7 @@ export default function OutingsScreen() {
       </ThemedText>
 
       {rights && (
-        <View style={[styles.rights, { backgroundColor: rights === 'aucun' ? Palette.blanc : Palette.grege }]}>
+        <View style={[styles.rights, { backgroundColor: rights === 'aucun' ? Palette.blanc : Palette.lavande }]}>
           <ThemedText type="eyebrow">{rights === 'offert' ? 'Offert' : rights === 'abonne' ? 'Abonnement' : 'Sans abonnement'}</ThemedText>
           <ThemedText style={styles.rightsText}>
             {rights === 'offert'
@@ -214,7 +214,7 @@ function capitalize(s: string): string {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Palette.lin },
+  screen: { flex: 1, backgroundColor: Palette.craie },
   content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 12, paddingBottom: Spacing.five },
   muted: { color: Palette.muted },
   rights: { borderRadius: Radius.card, padding: 16, gap: 8 },
@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
   card: { borderRadius: Radius.card, padding: 18, gap: 14 },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   flex: { flex: 1, gap: 4 },
-  badge: { backgroundColor: Palette.cafe, borderRadius: Radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
+  badge: { backgroundColor: Palette.encre, borderRadius: Radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
   badgeText: { color: Palette.blanc, fontFamily: Typo.bold, fontSize: 12, lineHeight: 16 },
   error: { color: Palette.erreur },
 });
