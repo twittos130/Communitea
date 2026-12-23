@@ -35,6 +35,8 @@ Plan complet : https://claude.ai/artifact/D8tU71Q4v7pbbQo56tHFh5
   l'action GitHub `.github/workflows/supabase.yml` le fait à chaque fusion sur `main`, et redéploie les fonctions Edge.
   Jamais `supabase config push` sans `config diff` avant.
 - Ajouter une dépendance à l'appli : `cd apps/mobile && npx expo install <paquet>`
+- Ajouter un écran dans `apps/mobile/src/app` : `cd apps/mobile && npx expo customize tsconfig.json` régénère les routes
+  typées (`.expo/types/router.d.ts`, ignoré par git) ; sans cela `pnpm typecheck` ne connaît pas la nouvelle route.
 
 ## Règles
 
@@ -54,4 +56,8 @@ Plan complet : https://claude.ai/artifact/D8tU71Q4v7pbbQo56tHFh5
 - Design : palette « Citron et bordeaux » (Bento) et typos Gabarito (titres) + Inter (texte), définies dans
   `apps/mobile/src/constants/theme.ts` (`Palette`, `Typo`, `Radius`). Pas de couleur en dur ailleurs.
   Planche de design : https://claude.ai/artifact/3jeGtSJctMLVfwr3mLniZE
+- Mode nuit : deux palettes aux mêmes rôles (`Palette` pour le clair, `PaletteNuit` pour le nuit). Dans un composant,
+  les couleurs se lisent via `usePalette()` (props, styles inline) ou `useStyles(makeStyles)` (feuille de style),
+  jamais `Palette.` en dur. Le texte posé sur le citron reste `SurCitron` dans les deux modes. Le choix du membre
+  (automatique, clair, nuit) vit dans `providers/appearance.tsx`, sur l'appareil, et se règle depuis l'écran Réglages.
 - L'appli s'inspire des mécaniques de Timeleft mais ne reprend ni son nom, ni ses visuels, ni ses textes.

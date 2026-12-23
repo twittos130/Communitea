@@ -8,7 +8,9 @@ import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { TextField } from '@/components/ui/text-field';
-import { MaxContentWidth, Palette, Radius, Spacing, Typo } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing, Typo, type PaletteCouleurs } from '@/constants/theme';
+import { usePalette } from '@/hooks/use-palette';
+import { useStyles } from '@/hooks/use-styles';
 import {
   UNPLACED_LABEL,
   confirmEvent,
@@ -34,6 +36,8 @@ const COUNTRY_LABEL = new Map(COUNTRIES.map((c) => [c.code, c.label]));
 
 /** Relecture des tables proposées par le matching automatique, avant qu'elles soient montrées aux membres. */
 export default function AdminScreen() {
+  const styles = useStyles(makeStyles);
+  const P = usePalette();
   const { loading: sessionLoading } = useSession();
   const userId = useUserId();
   const [allowed, setAllowed] = useState<boolean | null>(null);
@@ -165,7 +169,7 @@ export default function AdminScreen() {
       </ThemedText>
 
       {allowed && events.length === 0 && !error && (
-        <View style={[styles.card, { backgroundColor: Palette.blanc }]}>
+        <View style={[styles.card, { backgroundColor: P.blanc }]}>
           <ThemedText type="heading">Rien à valider</ThemedText>
           <ThemedText type="small" style={styles.muted}>
             Les prochaines propositions apparaîtront ici.
@@ -176,7 +180,7 @@ export default function AdminScreen() {
       {events.map((event) => {
         const placed = event.tables.reduce((n, t) => n + t.members.length, 0);
         return (
-          <View key={event.eventId} style={[styles.card, { backgroundColor: Palette.citronPale }]}>
+          <View key={event.eventId} style={[styles.card, { backgroundColor: P.citronPale }]}>
             <ThemedText type="eyebrow">{formatShortDate(new Date(event.startsAt))}</ThemedText>
             <ThemedText type="heading">{ACTIVITIES[event.activity]}</ThemedText>
             <ThemedText type="small">
@@ -249,6 +253,8 @@ const ACTIVITY_ORDER: ActivityType[] = ['diner', 'verre-cafe', 'sport', 'celebra
 
 /** Ouvre une nouvelle date à la réservation. */
 function NewEventForm() {
+  const styles = useStyles(makeStyles);
+  const P = usePalette();
   const [activity, setActivity] = useState<ActivityType>('diner');
   const [date, setDate] = useState('');
   const [time, setTime] = useState('20:00');
@@ -274,7 +280,7 @@ function NewEventForm() {
   };
 
   return (
-    <View style={[styles.card, { backgroundColor: Palette.blanc }]}>
+    <View style={[styles.card, { backgroundColor: P.blanc }]}>
       <ThemedText type="heading">Nouvelle sortie</ThemedText>
       <View style={styles.chips}>
         {ACTIVITY_ORDER.map((a) => (
@@ -309,21 +315,22 @@ function memberLine(m: ReviewMember): string {
   return `${m.firstName} · ${m.gender === 'femme' ? 'F' : 'H'} · ${m.age} ans · ${country}`;
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Palette.craie },
-  content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 12, paddingBottom: Spacing.five },
-  card: { borderRadius: Radius.card, padding: 18, gap: 10 },
-  table: { backgroundColor: Palette.blanc, borderRadius: Radius.tile, padding: 14, gap: 4 },
-  tableHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  tableTitle: { fontFamily: Typo.displayBold, fontSize: 16 },
-  muted: { color: Palette.muted },
-  section: { marginTop: Spacing.two },
-  selfie: { width: '100%', aspectRatio: 3 / 4, borderRadius: Radius.tile, backgroundColor: Palette.creme },
-  rejectRow: { flexDirection: 'row', gap: 8 },
-  reportCard: { gap: 8, borderWidth: 1, borderColor: Palette.bordeaux },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  fields: { flexDirection: 'row', gap: 12 },
-  flex: { flex: 1 },
-  warning: { color: Palette.bordeaux },
-  error: { color: Palette.erreur },
-});
+const makeStyles = (P: PaletteCouleurs) =>
+  StyleSheet.create({
+    screen: { flex: 1, backgroundColor: P.craie },
+    content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 12, paddingBottom: Spacing.five },
+    card: { borderRadius: Radius.card, padding: 18, gap: 10 },
+    table: { backgroundColor: P.blanc, borderRadius: Radius.tile, padding: 14, gap: 4 },
+    tableHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+    tableTitle: { fontFamily: Typo.displayBold, fontSize: 16 },
+    muted: { color: P.muted },
+    section: { marginTop: Spacing.two },
+    selfie: { width: '100%', aspectRatio: 3 / 4, borderRadius: Radius.tile, backgroundColor: P.creme },
+    rejectRow: { flexDirection: 'row', gap: 8 },
+    reportCard: { gap: 8, borderWidth: 1, borderColor: P.bordeaux },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    fields: { flexDirection: 'row', gap: 12 },
+    flex: { flex: 1 },
+    warning: { color: P.bordeaux },
+    error: { color: P.erreur },
+  });

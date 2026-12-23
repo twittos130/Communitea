@@ -6,8 +6,10 @@ import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
-import { MaxContentWidth, Palette, Radius, Spacing, Typo } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing, Typo, type PaletteCouleurs } from '@/constants/theme';
 import { useOnReturn } from '@/hooks/use-on-return';
+import { usePalette } from '@/hooks/use-palette';
+import { useStyles } from '@/hooks/use-styles';
 import {
   BOOKING_REFUSED,
   bookEvent,
@@ -23,17 +25,20 @@ import { registerForPush } from '@/lib/notifications';
 import { useSession, useUserId } from '@/providers/session';
 
 const ORDER: ActivityType[] = ['diner', 'verre-cafe', 'sport', 'celebration'];
-const TINT: Record<ActivityType, string> = {
-  diner: Palette.citronPale,
-  'verre-cafe': Palette.rose,
-  sport: Palette.brume,
-  celebration: Palette.creme,
-};
+/** Teinte de chaque activité, dans la palette du mode en cours. */
+const activityTint = (P: PaletteCouleurs): Record<ActivityType, string> => ({
+  diner: P.citronPale,
+  'verre-cafe': P.rose,
+  sport: P.brume,
+  celebration: P.creme,
+});
 
 const dayMonth = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
 
 /** Choisir une sortie : les dates ouvertes, la réservation et l'abonnement si besoin. */
 export default function OutingsScreen() {
+  const styles = useStyles(makeStyles);
+  const P = usePalette();
   const { activite } = useLocalSearchParams<{ activite?: string }>();
   const { loading: sessionLoading } = useSession();
   const userId = useUserId();
@@ -138,7 +143,7 @@ export default function OutingsScreen() {
       </ThemedText>
 
       {rights && (
-        <View style={[styles.rights, { backgroundColor: rights === 'aucun' ? Palette.blanc : Palette.rose }]}>
+        <View style={[styles.rights, { backgroundColor: rights === 'aucun' ? P.blanc : P.rose }]}>
           <ThemedText type="eyebrow">{rights === 'offert' ? 'Offert' : rights === 'abonne' ? 'Abonnement' : 'Sans abonnement'}</ThemedText>
           <ThemedText style={styles.rightsText}>
             {rights === 'offert'
@@ -169,7 +174,7 @@ export default function OutingsScreen() {
       )}
 
       {events && visible.length === 0 && (
-        <View style={[styles.card, { backgroundColor: Palette.blanc }]}>
+        <View style={[styles.card, { backgroundColor: P.blanc }]}>
           <ThemedText type="heading">Pas encore de date</ThemedText>
           <ThemedText type="small" style={styles.muted}>
             {filter ? `Aucune sortie « ${ACTIVITIES[filter]} » n’est ouverte pour l’instant.` : 'Aucune sortie n’est ouverte pour l’instant.'}{' '}
@@ -179,7 +184,7 @@ export default function OutingsScreen() {
       )}
 
       {visible.map((event) => (
-        <View key={event.id} style={[styles.card, { backgroundColor: TINT[event.activity] }]}>
+        <View key={event.id} style={[styles.card, { backgroundColor: activityTint(P)[event.activity] }]}>
           <View style={styles.row}>
             <View style={styles.flex}>
               <ThemedText type="eyebrow">{dayMonth.format(event.startsAt)}</ThemedText>
@@ -213,18 +218,19 @@ function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Palette.craie },
-  content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 12, paddingBottom: Spacing.five },
-  muted: { color: Palette.muted },
-  rights: { borderRadius: Radius.card, padding: 16, gap: 8 },
-  rightsText: { fontFamily: Typo.displayBold, fontSize: 17, lineHeight: 22 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
-  notice: { backgroundColor: Palette.blanc, borderRadius: Radius.tile, padding: 14, gap: 10, borderWidth: 1, borderColor: Palette.line },
-  card: { borderRadius: Radius.card, padding: 18, gap: 14 },
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  flex: { flex: 1, gap: 4 },
-  badge: { backgroundColor: Palette.encre, borderRadius: Radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
-  badgeText: { color: Palette.blanc, fontFamily: Typo.bold, fontSize: 12, lineHeight: 16 },
-  error: { color: Palette.erreur },
-});
+const makeStyles = (P: PaletteCouleurs) =>
+  StyleSheet.create({
+    screen: { flex: 1, backgroundColor: P.craie },
+    content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 12, paddingBottom: Spacing.five },
+    muted: { color: P.muted },
+    rights: { borderRadius: Radius.card, padding: 16, gap: 8 },
+    rightsText: { fontFamily: Typo.displayBold, fontSize: 17, lineHeight: 22 },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
+    notice: { backgroundColor: P.blanc, borderRadius: Radius.tile, padding: 14, gap: 10, borderWidth: 1, borderColor: P.line },
+    card: { borderRadius: Radius.card, padding: 18, gap: 14 },
+    row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+    flex: { flex: 1, gap: 4 },
+    badge: { backgroundColor: P.encre, borderRadius: Radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
+    badgeText: { color: P.blanc, fontFamily: Typo.bold, fontSize: 12, lineHeight: 16 },
+    error: { color: P.erreur },
+  });

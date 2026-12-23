@@ -6,13 +6,15 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { RoundTable } from '@/components/table/round-table';
 import { Button } from '@/components/ui/button';
-import { MaxContentWidth, Palette, Radius, Spacing, Typo } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing, Typo, type PaletteCouleurs } from '@/constants/theme';
 import { useNow } from '@/hooks/use-now';
+import { useStyles } from '@/hooks/use-styles';
 import { formatHour, formatShortDate } from '@/lib/format';
 import { getHomeSummary, getNextOuting, getTableCompanions, type Companion, type Outing } from '@/lib/outings';
 import { useSession, useUserId } from '@/providers/session';
 
 export default function TableScreen() {
+  const styles = useStyles(makeStyles);
   const { eventId } = useLocalSearchParams<{ eventId: string }>();
   const { loading: sessionLoading } = useSession();
   const userId = useUserId();
@@ -92,6 +94,7 @@ export default function TableScreen() {
 }
 
 function Unit({ value, label }: { value: number; label: string }) {
+  const styles = useStyles(makeStyles);
   return (
     <View style={styles.unit}>
       <ThemedText style={styles.unitValue}>{String(value).padStart(2, '0')}</ThemedText>
@@ -108,15 +111,16 @@ function commonLanguages(mine: LanguageCode[], companions: Companion[]): Languag
   return mine.filter((l) => l !== 'fr' && companions.every((c) => c.languages.includes(l)));
 }
 
-const styles = StyleSheet.create({
-  content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 12, paddingBottom: Spacing.five },
-  titleBlock: { gap: 2, paddingHorizontal: Spacing.one },
-  countdown: { flexDirection: 'row', gap: 8 },
-  unit: { flex: 1, backgroundColor: Palette.blanc, borderRadius: Radius.tile + 2, paddingVertical: 10, alignItems: 'center' },
-  unitValue: { fontFamily: Typo.display, fontSize: 30, lineHeight: 34, color: Palette.bordeaux },
-  unitLabel: { fontSize: 11, lineHeight: 14 },
-  tablePanel: { backgroundColor: Palette.rose, borderRadius: Radius.card + 2, alignItems: 'center', paddingVertical: 14 },
-  note: { backgroundColor: Palette.citronPale, borderRadius: Radius.tile + 2, padding: 14 },
-  noteText: { color: Palette.encre, lineHeight: 19 },
-  error: { color: Palette.erreur },
-});
+const makeStyles = (P: PaletteCouleurs) =>
+  StyleSheet.create({
+    content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 12, paddingBottom: Spacing.five },
+    titleBlock: { gap: 2, paddingHorizontal: Spacing.one },
+    countdown: { flexDirection: 'row', gap: 8 },
+    unit: { flex: 1, backgroundColor: P.blanc, borderRadius: Radius.tile + 2, paddingVertical: 10, alignItems: 'center' },
+    unitValue: { fontFamily: Typo.display, fontSize: 30, lineHeight: 34, color: P.bordeaux },
+    unitLabel: { fontSize: 11, lineHeight: 14 },
+    tablePanel: { backgroundColor: P.rose, borderRadius: Radius.card + 2, alignItems: 'center', paddingVertical: 14 },
+    note: { backgroundColor: P.citronPale, borderRadius: Radius.tile + 2, padding: 14 },
+    noteText: { color: P.encre, lineHeight: 19 },
+    error: { color: P.erreur },
+  });

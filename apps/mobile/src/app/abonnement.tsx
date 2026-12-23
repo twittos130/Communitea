@@ -5,8 +5,10 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
-import { MaxContentWidth, Palette, Radius, Spacing, Typo } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing, Typo, type PaletteCouleurs } from '@/constants/theme';
 import { useOnReturn } from '@/hooks/use-on-return';
+import { usePalette } from '@/hooks/use-palette';
+import { useStyles } from '@/hooks/use-styles';
 import { getBookingRights, getSubscription, openCheckout, openPortal, type BookingRights, type Subscription } from '@/lib/bookings';
 import { useSession, useUserId } from '@/providers/session';
 
@@ -19,6 +21,8 @@ const PERKS = [
 ];
 
 export default function SubscriptionScreen() {
+  const styles = useStyles(makeStyles);
+  const P = usePalette();
   const { loading: sessionLoading } = useSession();
   const userId = useUserId();
   const [rights, setRights] = useState<BookingRights | null>(null);
@@ -64,7 +68,7 @@ export default function SubscriptionScreen() {
       <Stack.Screen options={{ title: '' }} />
       <ThemedText type="subtitle">Abonnement</ThemedText>
 
-      <View style={[styles.card, { backgroundColor: subscribed ? Palette.rose : Palette.citronPale }]}>
+      <View style={[styles.card, { backgroundColor: subscribed ? P.rose : P.citronPale }]}>
         <ThemedText type="eyebrow">{subscribed ? 'Votre abonnement' : 'Akinza illimité'}</ThemedText>
         <ThemedText style={styles.price}>{SUBSCRIPTION_PRICE_LABEL}</ThemedText>
         {subscribed && sub?.currentPeriodEnd && (
@@ -108,15 +112,16 @@ export default function SubscriptionScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Palette.craie },
-  content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 14, paddingBottom: Spacing.five },
-  card: { borderRadius: Radius.card, padding: 18, gap: 12 },
-  price: { fontFamily: Typo.display, fontSize: 30, lineHeight: 34 },
-  perks: { gap: 8, marginVertical: 4 },
-  perk: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Palette.bordeaux, marginTop: 6 },
-  flex: { flex: 1 },
-  muted: { color: Palette.muted },
-  error: { color: Palette.erreur },
-});
+const makeStyles = (P: PaletteCouleurs) =>
+  StyleSheet.create({
+    screen: { flex: 1, backgroundColor: P.craie },
+    content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 14, paddingBottom: Spacing.five },
+    card: { borderRadius: Radius.card, padding: 18, gap: 12 },
+    price: { fontFamily: Typo.display, fontSize: 30, lineHeight: 34 },
+    perks: { gap: 8, marginVertical: 4 },
+    perk: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
+    dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: P.bordeaux, marginTop: 6 },
+    flex: { flex: 1 },
+    muted: { color: P.muted },
+    error: { color: P.erreur },
+  });

@@ -1,6 +1,8 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
+ * Couleurs, typos et espacements d'Akinza. Les couleurs existent en deux modes, clair et nuit :
+ * dans un composant, on les lit via `usePalette()` (props, styles inline) ou `useStyles(makeStyles)`
+ * (feuilles de style), jamais `Palette.` directement. Seul le code hors React (ex. la LED des
+ * notifications) utilise la constante `Palette`.
  */
 
 import '@/global.css';
@@ -8,7 +10,8 @@ import '@/global.css';
 import { Platform } from 'react-native';
 
 /**
- * Palette « Citron et bordeaux » (direction Bento), retenue le 22/12/2026.
+ * Palette « Citron et bordeaux » (direction Bento), retenue le 22/12/2026. C'est le mode clair,
+ * et la référence de la marque.
  * Le citron, couleur de l'amitié et de l'énergie, porte les actions (boutons, compte à rebours) ;
  * le bordeaux, plus lisible sur fond clair, signale (anneaux, cœurs, badges, « vous »).
  * Les blocs alternent citron pâle et rose bordeaux ; une encre presque noire garde l'ensemble adulte.
@@ -29,19 +32,49 @@ export const Palette = {
   erreur: '#B3261E', // messages d'erreur
 } as const;
 
-// L'identité est pensée en clair : le mode sombre reprend la même palette
-// (app.json force "userInterfaceStyle": "light").
-const light = {
-  text: Palette.encre,
-  background: Palette.craie,
-  backgroundElement: Palette.blanc,
-  backgroundSelected: Palette.line,
-  textSecondary: Palette.muted,
+/** Les douze rôles de la palette ; chaque mode leur donne une valeur. */
+export type PaletteCouleurs = Record<keyof typeof Palette, string>;
+
+/**
+ * Mode nuit : la même identité sur fonds sombres. Les rôles ne changent pas, seules les valeurs bougent.
+ * Repères : l'encre devient claire et la craie sombre (elles s'échangent presque) ; les blocs citron pâle
+ * et rose s'assombrissent sans perdre leur teinte ; le bordeaux s'éclaircit pour rester lisible en texte
+ * sur fond sombre ; le citron ne bouge pas, et le texte posé dessus reste `SurCitron`.
+ */
+export const PaletteNuit: PaletteCouleurs = {
+  craie: '#1A1416', // fond : l'encre, presque
+  blanc: '#261E21', // cartes, un cran plus clair que le fond
+  encre: '#F3ECEE', // texte : la craie, presque (15:1 sur le fond)
+  citron: '#FFD92E', // action principale, inchangé
+  bordeaux: '#E27C9D', // framboise : le bordeaux d'origine ne ferait que 1,5:1 sur fond sombre (ici 6,6:1)
+  citronPale: '#3B3312', // bloc « prochaine sortie » : ambre sombre
+  rose: '#4A2733', // bloc « table » : prune sombre
+  brume: '#4A3C41', // pastilles, silhouettes
+  muted: '#A8989D', // texte secondaire (6,6:1 sur le fond, 4,6:1 sur les blocs)
+  line: '#3A2F33', // séparateurs
+  creme: '#2E2528', // champs, onglets
+  erreur: '#F28B82', // messages d'erreur (7,6:1)
 };
 
-export const Colors = { light, dark: light } as const;
+export type ColorScheme = 'light' | 'dark';
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export const Palettes: Record<ColorScheme, PaletteCouleurs> = { light: Palette, dark: PaletteNuit };
+
+/** Rôles sémantiques des composants `Themed*`, dérivés de la palette de chaque mode. */
+const semantic = (p: PaletteCouleurs) => ({
+  text: p.encre,
+  background: p.craie,
+  backgroundElement: p.blanc,
+  backgroundSelected: p.line,
+  textSecondary: p.muted,
+});
+
+export const Colors: Record<ColorScheme, ReturnType<typeof semantic>> = {
+  light: semantic(Palette),
+  dark: semantic(PaletteNuit),
+};
+
+export type ThemeColor = keyof typeof Colors.light;
 
 export const Fonts = Platform.select({
   ios: {
@@ -81,8 +114,11 @@ export const Spacing = {
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
 
-/** Couleur d'action d'Akinza : citron (texte à l'encre dessus). */
+/** Couleur d'action d'Akinza : le citron, identique dans les deux modes (interrupteurs natifs). */
 export const Accent = Palette.citron;
+
+/** Texte posé sur le citron : toujours l'encre du mode clair, quel que soit le mode (le clair y serait illisible). */
+export const SurCitron = Palette.encre;
 
 /**
  * Familles chargées par expo-font dans le layout racine (@expo-google-fonts).

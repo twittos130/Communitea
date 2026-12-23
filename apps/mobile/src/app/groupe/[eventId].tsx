@@ -5,13 +5,17 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
-import { MaxContentWidth, Palette, Radius, Spacing, Typo } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing, Typo, type PaletteCouleurs } from '@/constants/theme';
+import { usePalette } from '@/hooks/use-palette';
+import { useStyles } from '@/hooks/use-styles';
 import { getMessages, getTableChat, sendMessage, useTableMessages, type ChatMessage, type TableChat } from '@/lib/chat';
 import { formatHour } from '@/lib/format';
 import { useSession, useUserId } from '@/providers/session';
 
 /** Groupe de la table, avec la question du jour épinglée. */
 export default function GroupScreen() {
+  const styles = useStyles(makeStyles);
+  const P = usePalette();
   const { eventId } = useLocalSearchParams<{ eventId: string }>();
   const { loading: sessionLoading } = useSession();
   const userId = useUserId();
@@ -121,7 +125,7 @@ export default function GroupScreen() {
               value={draft}
               onChangeText={setDraft}
               placeholder="Écrire au groupe…"
-              placeholderTextColor={Palette.muted}
+              placeholderTextColor={P.muted}
               multiline
               maxLength={1000}
               accessibilityLabel="Votre message"
@@ -153,51 +157,52 @@ export default function GroupScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: Palette.craie },
-  flex: { flex: 1 },
-  content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 8 },
-  muted: { color: Palette.muted },
-  center: { textAlign: 'center', marginTop: Spacing.two },
-  question: { backgroundColor: Palette.encre, borderRadius: Radius.card, padding: 16, gap: 6, marginBottom: Spacing.two },
-  questionText: { color: Palette.blanc, fontFamily: Typo.displayBold, fontSize: 18, lineHeight: 24 },
-  onDark: { color: Palette.blanc },
-  bubbleRow: { alignItems: 'flex-start', gap: 2 },
-  mine: { alignItems: 'flex-end' },
-  author: { color: Palette.muted, marginLeft: 12, marginTop: 6 },
-  bubble: { maxWidth: '82%', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 9, gap: 2 },
-  bubbleOther: { backgroundColor: Palette.blanc, borderBottomLeftRadius: 6 },
-  bubbleMine: { backgroundColor: Palette.bordeaux, borderBottomRightRadius: 6 },
-  time: { fontSize: 11, lineHeight: 14, color: Palette.muted, alignSelf: 'flex-end' },
-  timeMine: { color: Palette.citronPale },
-  composer: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 8,
-    padding: Spacing.two,
-    borderTopWidth: 1,
-    borderTopColor: Palette.line,
-    backgroundColor: Palette.craie,
-    width: '100%',
-    maxWidth: MaxContentWidth,
-    alignSelf: 'center',
-  },
-  input: {
-    flex: 1,
-    minHeight: 44,
-    maxHeight: 120,
-    backgroundColor: Palette.blanc,
-    borderRadius: 22,
-    paddingHorizontal: 16,
-    paddingTop: 11,
-    paddingBottom: 11,
-    fontFamily: Typo.regular,
-    fontSize: 16,
-    color: Palette.encre,
-  },
-  send: { width: 44, height: 44, borderRadius: 22, backgroundColor: Palette.bordeaux, alignItems: 'center', justifyContent: 'center' },
-  sendText: { color: Palette.blanc, fontFamily: Typo.bold, fontSize: 20, lineHeight: 24 },
-  disabled: { opacity: 0.4 },
-  closed: { textAlign: 'center', padding: Spacing.two },
-  error: { color: Palette.erreur, textAlign: 'center', padding: Spacing.one },
-});
+const makeStyles = (P: PaletteCouleurs) =>
+  StyleSheet.create({
+    safe: { flex: 1, backgroundColor: P.craie },
+    flex: { flex: 1 },
+    content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 8 },
+    muted: { color: P.muted },
+    center: { textAlign: 'center', marginTop: Spacing.two },
+    question: { backgroundColor: P.encre, borderRadius: Radius.card, padding: 16, gap: 6, marginBottom: Spacing.two },
+    questionText: { color: P.blanc, fontFamily: Typo.displayBold, fontSize: 18, lineHeight: 24 },
+    onDark: { color: P.blanc },
+    bubbleRow: { alignItems: 'flex-start', gap: 2 },
+    mine: { alignItems: 'flex-end' },
+    author: { color: P.muted, marginLeft: 12, marginTop: 6 },
+    bubble: { maxWidth: '82%', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 9, gap: 2 },
+    bubbleOther: { backgroundColor: P.blanc, borderBottomLeftRadius: 6 },
+    bubbleMine: { backgroundColor: P.bordeaux, borderBottomRightRadius: 6 },
+    time: { fontSize: 11, lineHeight: 14, color: P.muted, alignSelf: 'flex-end' },
+    timeMine: { color: P.citronPale },
+    composer: {
+      flexDirection: 'row',
+      alignItems: 'flex-end',
+      gap: 8,
+      padding: Spacing.two,
+      borderTopWidth: 1,
+      borderTopColor: P.line,
+      backgroundColor: P.craie,
+      width: '100%',
+      maxWidth: MaxContentWidth,
+      alignSelf: 'center',
+    },
+    input: {
+      flex: 1,
+      minHeight: 44,
+      maxHeight: 120,
+      backgroundColor: P.blanc,
+      borderRadius: 22,
+      paddingHorizontal: 16,
+      paddingTop: 11,
+      paddingBottom: 11,
+      fontFamily: Typo.regular,
+      fontSize: 16,
+      color: P.encre,
+    },
+    send: { width: 44, height: 44, borderRadius: 22, backgroundColor: P.bordeaux, alignItems: 'center', justifyContent: 'center' },
+    sendText: { color: P.blanc, fontFamily: Typo.bold, fontSize: 20, lineHeight: 24 },
+    disabled: { opacity: 0.4 },
+    closed: { textAlign: 'center', padding: Spacing.two },
+    error: { color: P.erreur, textAlign: 'center', padding: Spacing.one },
+  });

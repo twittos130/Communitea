@@ -3,7 +3,9 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/table/avatar';
 import { VerifiedBadge } from '@/components/ui/verified-badge';
-import { Palette, Typo } from '@/constants/theme';
+import { Typo, type PaletteCouleurs } from '@/constants/theme';
+import { usePalette } from '@/hooks/use-palette';
+import { useStyles } from '@/hooks/use-styles';
 import type { Companion } from '@/lib/outings';
 
 /** Largeur d'une place : l'avatar centré et son libellé dessous. */
@@ -21,6 +23,8 @@ type Props = {
  * Avant la révélation, chaque place montre une silhouette et un indice (tranche d'âge).
  */
 export function RoundTable({ companions, myInitial, size = 280 }: Props) {
+  const styles = useStyles(makeStyles);
+  const P = usePalette();
   const center = size / 2;
   const radius = size * 0.36;
   const seat = 50;
@@ -44,7 +48,7 @@ export function RoundTable({ companions, myInitial, size = 280 }: Props) {
       </View>
 
       <View style={[styles.seat, place(0)]}>
-        <Avatar size={seat} initial={myInitial} background={Palette.bordeaux} ring={Palette.blanc} />
+        <Avatar size={seat} initial={myInitial} background={P.bordeaux} ring={P.blanc} />
         <Text style={[styles.label, styles.me]}>Vous</Text>
       </View>
 
@@ -55,8 +59,8 @@ export function RoundTable({ companions, myInitial, size = 280 }: Props) {
               <Avatar
                 size={seat}
                 initial={c.revealed && c.firstName ? c.firstName.charAt(0) : null}
-                background={c.revealed ? Palette.encre : Palette.brume}
-                ring={Palette.blanc}
+                background={c.revealed ? P.encre : P.brume}
+                ring={P.blanc}
               />
               {c.verified && (
                 <View style={styles.badge}>
@@ -85,20 +89,21 @@ function describe(companions: Companion[]): string {
   }.`;
 }
 
-const styles = StyleSheet.create({
-  plate: {
-    position: 'absolute',
-    backgroundColor: Palette.blanc,
-    borderWidth: 10,
-    borderColor: Palette.citronPale,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  plateTitle: { fontFamily: Typo.display, fontSize: 20, color: Palette.encre },
-  plateSub: { fontFamily: Typo.medium, fontSize: 11, color: Palette.muted },
-  seat: { position: 'absolute', width: SEAT_BOX, alignItems: 'center' },
-  badge: { position: 'absolute', right: -4, bottom: -2 },
-  label: { marginTop: 4, width: SEAT_BOX, textAlign: 'center', fontFamily: Typo.semibold, fontSize: 11, color: Palette.muted },
-  me: { color: Palette.bordeaux, fontFamily: Typo.bold },
-  empty: { borderWidth: 2, borderStyle: 'dashed', borderColor: Palette.brume },
-});
+const makeStyles = (P: PaletteCouleurs) =>
+  StyleSheet.create({
+    plate: {
+      position: 'absolute',
+      backgroundColor: P.blanc,
+      borderWidth: 10,
+      borderColor: P.citronPale,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    plateTitle: { fontFamily: Typo.display, fontSize: 20, color: P.encre },
+    plateSub: { fontFamily: Typo.medium, fontSize: 11, color: P.muted },
+    seat: { position: 'absolute', width: SEAT_BOX, alignItems: 'center' },
+    badge: { position: 'absolute', right: -4, bottom: -2 },
+    label: { marginTop: 4, width: SEAT_BOX, textAlign: 'center', fontFamily: Typo.semibold, fontSize: 11, color: P.muted },
+    me: { color: P.bordeaux, fontFamily: Typo.bold },
+    empty: { borderWidth: 2, borderStyle: 'dashed', borderColor: P.brume },
+  });

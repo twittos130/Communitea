@@ -6,12 +6,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LogoMark } from '@/components/brand/logo';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
-import { MaxContentWidth, Palette, Spacing, Typo } from '@/constants/theme';
+import { MaxContentWidth, Spacing, Typo, type PaletteCouleurs } from '@/constants/theme';
+import { useStyles } from '@/hooks/use-styles';
 import { hasProfile } from '@/lib/outings';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useSession } from '@/providers/session';
 
 export default function WelcomeScreen() {
+  const styles = useStyles(makeStyles);
   const { session, loading } = useSession();
   const [profileReady, setProfileReady] = useState<boolean | null>(null);
 
@@ -55,16 +57,17 @@ export default function WelcomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, flexDirection: 'row', justifyContent: 'center', backgroundColor: Palette.craie },
-  safeArea: {
-    flex: 1,
-    maxWidth: MaxContentWidth,
-    paddingHorizontal: Spacing.four,
-    paddingBottom: Spacing.five,
-    gap: Spacing.four,
-  },
-  hero: { flex: 1, justifyContent: 'center', gap: Spacing.three },
-  word: { fontFamily: Typo.display, fontSize: 56, lineHeight: 60, letterSpacing: -1.5 },
-  tagline: { fontSize: 20, lineHeight: 28, color: Palette.encre },
-});
+const makeStyles = (P: PaletteCouleurs) =>
+  StyleSheet.create({
+    container: { flex: 1, flexDirection: 'row', justifyContent: 'center', backgroundColor: P.craie },
+    safeArea: {
+      flex: 1,
+      maxWidth: MaxContentWidth,
+      paddingHorizontal: Spacing.four,
+      paddingBottom: Spacing.five,
+      gap: Spacing.four,
+    },
+    hero: { flex: 1, justifyContent: 'center', gap: Spacing.three },
+    word: { fontFamily: Typo.display, fontSize: 56, lineHeight: 60, letterSpacing: -1.5 },
+    tagline: { fontSize: 20, lineHeight: 28, color: P.encre },
+  });
