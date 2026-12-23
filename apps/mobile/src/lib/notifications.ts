@@ -67,6 +67,21 @@ export async function registerForPush({ ask }: { ask: boolean }): Promise<void> 
   }
 }
 
+/** Détache l'appareil du compte (à la déconnexion) : il ne reçoit plus les notifications de ce membre. */
+export async function unregisterForPush(): Promise<void> {
+  if (!pushSupported()) return;
+  const id = projectId();
+  if (!id) return;
+  try {
+    const { status } = await Notifications.getPermissionsAsync();
+    if (status !== 'granted') return;
+    const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId: id });
+    await supabase.rpc('unregister_push_token', { p_token: token });
+  } catch (e) {
+    if (__DEV__) console.warn('[notifications]', (e as Error).message);
+  }
+}
+
 /** Ouvre le bon écran quand le membre touche une notification. */
 export function useNotificationNavigation(): void {
   useEffect(() => {

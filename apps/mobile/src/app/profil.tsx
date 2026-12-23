@@ -3,6 +3,7 @@ import { Redirect, Stack, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { SignOutButton } from '@/components/sign-out-button';
 import { ThemedText } from '@/components/themed-text';
 import { Avatar } from '@/components/table/avatar';
 import { Button } from '@/components/ui/button';
@@ -229,6 +230,8 @@ export default function ProfileScreen() {
           {message.text}
         </ThemedText>
       )}
+
+      <SignOutButton />
 
       {/* Suppression */}
       <View style={[styles.card, styles.danger]}>
