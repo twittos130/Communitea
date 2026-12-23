@@ -104,6 +104,8 @@ export async function getTableCompanions(eventId: string): Promise<Companion[]> 
 }
 
 export type HomeSummary = {
+  /** Faux si le profil n'existe pas (inscription inachevée ou profil supprimé). */
+  profileExists: boolean;
   firstName: string;
   languages: LanguageCode[];
   /** Personnes rencontrées : 5 par sortie passée où le membre avait une table (approximation v1). */
@@ -133,6 +135,7 @@ export async function getHomeSummary(userId: string): Promise<HomeSummary> {
   const firstMonth = Date.now() - createdAt < 30 * 24 * 3600_000;
 
   return {
+    profileExists: profile.data !== null,
     firstName: profile.data?.first_name ?? '',
     languages: (profile.data?.languages ?? ['fr']) as LanguageCode[],
     peopleMet: (attended.count ?? 0) * 5,

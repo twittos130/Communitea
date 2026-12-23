@@ -1,11 +1,17 @@
-import { Gabarito_700Bold, Gabarito_800ExtraBold } from '@expo-google-fonts/gabarito';
-import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
-import { useFonts } from 'expo-font';
+// Un import par graisse : passer par l'index du paquet embarquerait les 24 fichiers de police dans l'appli.
+import { Gabarito_700Bold } from '@expo-google-fonts/gabarito/700Bold';
+import { Gabarito_800ExtraBold } from '@expo-google-fonts/gabarito/800ExtraBold';
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
+import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
+import { FontDisplay, useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 
 import { usePalette } from '@/hooks/use-palette';
 import { useNotificationNavigation } from '@/lib/notifications';
@@ -14,16 +20,20 @@ import { SessionProvider } from '@/providers/session';
 
 SplashScreen.preventAutoHideAsync();
 
+/** Sur le web, le texte s'affiche avec la police du navigateur en attendant la nôtre. */
+const font = (uri: number) => ({ uri, display: FontDisplay.SWAP });
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    Gabarito_700Bold,
-    Gabarito_800ExtraBold,
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-    Inter_700Bold,
+    Gabarito_700Bold: font(Gabarito_700Bold),
+    Gabarito_800ExtraBold: font(Gabarito_800ExtraBold),
+    Inter_400Regular: font(Inter_400Regular),
+    Inter_500Medium: font(Inter_500Medium),
+    Inter_600SemiBold: font(Inter_600SemiBold),
+    Inter_700Bold: font(Inter_700Bold),
   });
-  const ready = fontsLoaded || fontError !== null;
+  // Sur téléphone, les polices sont dans l'appli ; sur le web, elles se téléchargent et ne doivent rien bloquer.
+  const ready = Platform.OS === 'web' || fontsLoaded || fontError !== null;
   useNotificationNavigation();
 
   useEffect(() => {

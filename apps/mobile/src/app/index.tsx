@@ -8,6 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { MaxContentWidth, Spacing, Typo, type PaletteCouleurs } from '@/constants/theme';
 import { useStyles } from '@/hooks/use-styles';
+import { isKnownMember, rememberMember } from '@/lib/known-member';
 import { hasProfile } from '@/lib/outings';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useSession } from '@/providers/session';
@@ -15,6 +16,7 @@ import { useSession } from '@/providers/session';
 export default function WelcomeScreen() {
   const styles = useStyles(makeStyles);
   const { session, loading } = useSession();
+  const [knownMember] = useState(isKnownMember);
   const [profileReady, setProfileReady] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -22,11 +24,17 @@ export default function WelcomeScreen() {
       setProfileReady(null);
       return;
     }
+    if (knownMember) return;
     hasProfile(session.user.id)
-      .then(setProfileReady)
+      .then((exists) => {
+        if (exists) rememberMember();
+        setProfileReady(exists);
+      })
       .catch(() => setProfileReady(false));
-  }, [session]);
+  }, [session, knownMember]);
 
+  // Membre déjà connu sur cet appareil : l'accueil s'ouvre sans attendre ; il revient ici si la session a expiré.
+  if (knownMember && (loading || session)) return <Redirect href="/accueil" />;
   if (session && profileReady) return <Redirect href="/accueil" />;
 
   return (
