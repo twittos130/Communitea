@@ -30,7 +30,11 @@ installé par `pnpm install` et disponible via `pnpm supabase <commande>`.
    Si des migrations ont déjà été passées à la main dans **SQL Editor**, dites-le au CLI avant,
    sinon il tenterait de les rejouer : `pnpm supabase migration repair --remote --status applied <versions>`
    (une version = le nombre au début du nom du fichier, par exemple `20261220000000`).
-4. Dans **Authentication > Emails > Templates**, remplacez **les deux** modèles **Confirm signup**
+4. Connexion par e-mail et mot de passe : pour tester sans service d'envoi d'e-mails, désactivez
+   **Authentication > Sign In / Providers > Email > Confirm email** (sinon chaque inscription attend un lien
+   de confirmation, et l'envoi par défaut de Supabase ne part que vers les membres de l'équipe du projet).
+   Réactivez-le avant le lancement, une fois un SMTP configuré.
+   Pour le code « mot de passe oublié », dans **Authentication > Emails > Templates**, remplacez **les deux** modèles **Confirm signup**
    (1re connexion d'une adresse) et **Magic Link** (connexions suivantes) par un texte qui contient le code,
    par exemple : `Votre code Akinza : {{ .Token }}` (sinon Supabase envoie un lien au lieu d'un code).
    Vérifiez que **Authentication > Providers > Email > Email OTP Length** vaut 6.

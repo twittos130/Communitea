@@ -16,7 +16,7 @@ export default function CodeScreen() {
     run(async () => {
       const { error: authError } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' });
       if (authError) throw new Error('Ce code est incorrect ou a expiré. Vérifiez-le ou demandez-en un nouveau.');
-      router.replace('/inscription/identite');
+      router.replace('/');
     });
 
   return (

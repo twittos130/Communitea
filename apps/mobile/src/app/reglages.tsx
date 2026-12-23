@@ -1,13 +1,14 @@
 import { Stack } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { SignOutButton } from '@/components/sign-out-button';
 import { ThemedText } from '@/components/themed-text';
 import { Chip } from '@/components/ui/chip';
 import { MaxContentWidth, Radius, Spacing, type PaletteCouleurs } from '@/constants/theme';
 import { useStyles } from '@/hooks/use-styles';
 import { APPEARANCE_OPTIONS, useAppearance } from '@/providers/appearance';
 
-/** Réglages de l'appareil : pour l'instant, l'apparence (automatique, clair ou nuit). */
+/** Réglages : l'apparence (automatique, clair ou nuit) et la déconnexion. */
 export default function SettingsScreen() {
   const styles = useStyles(makeStyles);
   const { preference, setPreference } = useAppearance();
@@ -33,6 +34,8 @@ export default function SettingsScreen() {
           ))}
         </View>
       </View>
+
+      <SignOutButton />
     </ScrollView>
   );
 }

@@ -8,6 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { MaxContentWidth, Spacing, Typo, type PaletteCouleurs } from '@/constants/theme';
 import { useStyles } from '@/hooks/use-styles';
+import { signOut } from '@/lib/auth';
 import { hasProfile } from '@/lib/outings';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useSession } from '@/providers/session';
@@ -46,12 +47,31 @@ export default function WelcomeScreen() {
           </ThemedText>
         )}
 
-        <Button
-          label={session ? 'Continuer mon inscription' : 'Je commence'}
-          loading={loading || (session !== null && profileReady === null)}
-          disabled={!isSupabaseConfigured}
-          onPress={() => router.push(session ? '/inscription/identite' : '/connexion')}
-        />
+        {session ? (
+          <View style={styles.actions}>
+            <Button
+              label="Continuer mon inscription"
+              loading={loading || profileReady === null}
+              onPress={() => router.push('/inscription/identite')}
+            />
+            <Button label="Se déconnecter" variant="secondary" onPress={() => signOut()} />
+          </View>
+        ) : (
+          <View style={styles.actions}>
+            <Button
+              label="Créer un compte"
+              loading={loading}
+              disabled={!isSupabaseConfigured}
+              onPress={() => router.push('/connexion/inscription')}
+            />
+            <Button
+              label="Se connecter"
+              variant="secondary"
+              disabled={loading || !isSupabaseConfigured}
+              onPress={() => router.push('/connexion')}
+            />
+          </View>
+        )}
       </SafeAreaView>
     </View>
   );
@@ -67,6 +87,7 @@ const makeStyles = (P: PaletteCouleurs) =>
       paddingBottom: Spacing.five,
       gap: Spacing.four,
     },
+    actions: { gap: Spacing.three },
     hero: { flex: 1, justifyContent: 'center', gap: Spacing.three },
     word: { fontFamily: Typo.display, fontSize: 56, lineHeight: 60, letterSpacing: -1.5 },
     tagline: { fontSize: 20, lineHeight: 28, color: P.encre },
