@@ -54,14 +54,6 @@ export async function rerunMatching(eventId: string): Promise<void> {
 }
 
 /** Crée une sortie ouverte à la réservation (au moins 48 h à l'avance). */
-export async function createEvent(activity: ActivityType, startsAt: Date): Promise<void> {
-  const { error } = await supabase.rpc('admin_create_event', { p_activity: activity, p_starts_at: startsAt.toISOString() });
-  if (error) {
-    if (__DEV__) console.warn(`[supabase] ${error.code ?? '?'} ${error.message}`);
-    throw new Error(GENERIC_ERROR);
-  }
-}
-
 export type AdminReport = {
   id: string;
   createdAt: string;

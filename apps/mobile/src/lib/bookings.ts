@@ -63,7 +63,7 @@ export async function getBookingRights(): Promise<BookingRights> {
   return data as BookingRights;
 }
 
-export type BookResult = { ok: true; freeTrial: boolean } | { ok: false; reason: 'ferme' | 'profil' | 'abonnement' };
+export type BookResult = { ok: true; freeTrial: boolean } | { ok: false; reason: 'ferme' | 'profil' | 'abonnement' | 'suspendu' };
 
 export async function bookEvent(eventId: string): Promise<BookResult> {
   const { data, error } = await supabase.rpc('book_event', { p_event: eventId });
@@ -77,10 +77,11 @@ export async function cancelBooking(eventId: string): Promise<boolean> {
   return (data as { ok: boolean }).ok;
 }
 
-export const BOOKING_REFUSED: Record<'ferme' | 'profil' | 'abonnement', string> = {
+export const BOOKING_REFUSED: Record<'ferme' | 'profil' | 'abonnement' | 'suspendu', string> = {
   ferme: 'Les réservations sont closes pour cette sortie.',
   profil: 'Votre profil n’est pas complet : terminez votre inscription pour réserver.',
   abonnement: 'Votre sortie offerte a déjà été utilisée. Abonnez-vous pour réserver.',
+  suspendu: 'Votre compte est suspendu : vous ne pouvez pas réserver pour le moment. Écrivez-nous pour en savoir plus.',
 };
 
 export type Subscription = {

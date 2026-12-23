@@ -14,7 +14,9 @@ import { ThemedText } from '@/components/themed-text';
 import { Chip } from '@/components/ui/chip';
 import { StepScreen } from '@/components/ui/step-screen';
 import { Spacing } from '@/constants/theme';
+import { useEditMode } from '@/hooks/use-edit-mode';
 import { getReligionId, savePreferences } from '@/lib/onboarding';
+import { getMyProfile } from '@/lib/profile';
 import { useSubmit } from '@/lib/use-submit';
 import { useUserId } from '@/providers/session';
 
@@ -28,14 +30,26 @@ export default function PreferencesStep() {
   const [activities, setActivities] = useState<ActivityType[]>(ALL_ACTIVITIES);
   const { loading, error, setError, run } = useSubmit();
 
+  const editing = useEditMode();
+
   // Par défaut, on propose des tables de la même religion que le membre.
+  // En modification, on reprend les préférences déjà enregistrées.
   useEffect(() => {
     if (!userId) return;
+    if (editing) {
+      getMyProfile().then((p) => {
+        if (!p) return;
+        setReligionRoot(p.wantedReligionRoot);
+        setRegion(p.wantedRegionId);
+        if (p.activities.length > 0) setActivities(p.activities);
+      }, (e: Error) => setError(e.message));
+      return;
+    }
     getReligionId(userId).then((id) => {
       const root = id ? getReligion(id)?.rootId : undefined;
       if (root && ROOTS.some((r) => r.id === root)) setReligionRoot(root);
     }, (e: Error) => setError(e.message));
-  }, [userId, setError]);
+  }, [userId, editing, setError]);
 
   const toggleActivity = (a: ActivityType) =>
     setActivities(activities.includes(a) ? activities.filter((x) => x !== a) : [...activities, a]);
@@ -43,15 +57,16 @@ export default function PreferencesStep() {
   const submit = () =>
     run(async () => {
       await savePreferences(userId!, { wantedReligionRoot: religionRoot, wantedRegionId: region, activities });
-      router.replace('/inscription/fin');
+      if (editing) router.back();
+      else router.replace('/inscription/fin');
     });
 
   return (
     <StepScreen
-      step="Étape 6 sur 6"
+      step={editing ? undefined : 'Étape 6 sur 6'}
       title="Vos tables idéales"
       subtitle="Avec qui aimeriez-vous sortir ?"
-      primaryLabel="Terminer"
+      primaryLabel={editing ? 'Enregistrer' : 'Terminer'}
       onPrimary={submit}
       primaryDisabled={activities.length === 0}
       loading={loading}

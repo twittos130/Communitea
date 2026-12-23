@@ -1,20 +1,17 @@
-import { ACTIVITIES, ACTIVITY_SHORT, BOOKING_CLOSES_HOURS, COUNTRIES, type ActivityType } from '@akinza/shared';
-import { Redirect, Stack } from 'expo-router';
+import { ACTIVITIES, COUNTRIES } from '@akinza/shared';
+import { Redirect, Stack, router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Image } from 'expo-image';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
-import { Chip } from '@/components/ui/chip';
-import { TextField } from '@/components/ui/text-field';
 import { MaxContentWidth, Radius, Spacing, Typo, type PaletteCouleurs } from '@/constants/theme';
 import { usePalette } from '@/hooks/use-palette';
 import { useStyles } from '@/hooks/use-styles';
 import {
   UNPLACED_LABEL,
   confirmEvent,
-  createEvent,
   getPendingVerifications,
   getReports,
   reviewVerification,
@@ -29,7 +26,7 @@ import {
 } from '@/lib/admin';
 import { REPORT_REASONS } from '@/lib/after';
 import { GESTURES } from '@/lib/verification';
-import { formatShortDate, parseParisDateTime } from '@/lib/format';
+import { formatShortDate } from '@/lib/format';
 import { useSession, useUserId } from '@/providers/session';
 
 const COUNTRY_LABEL = new Map(COUNTRIES.map((c) => [c.code, c.label]));
@@ -162,7 +159,24 @@ export default function AdminScreen() {
         </>
       )}
 
-      {allowed && <NewEventForm />}
+      {allowed && (
+        <View style={styles.links}>
+          {(
+            [
+              ['/gestion/sorties', 'Sorties', 'Ouvrir, modifier, annuler'],
+              ['/gestion/lieux', 'Lieux', 'Restaurants, cafés, lieux de culte'],
+              ['/gestion/membres', 'Membres', 'Consulter, suspendre, supprimer'],
+            ] as const
+          ).map(([href, title, hint]) => (
+            <Pressable key={href} style={[styles.link, { backgroundColor: P.rose }]} onPress={() => router.push(href)} accessibilityRole="button">
+              <ThemedText style={styles.tableTitle}>{title}</ThemedText>
+              <ThemedText type="small" style={styles.muted}>
+                {hint}
+              </ThemedText>
+            </Pressable>
+          ))}
+        </View>
+      )}
 
       <ThemedText type="heading" style={styles.section}>
         Tables à valider
@@ -249,67 +263,6 @@ export default function AdminScreen() {
   );
 }
 
-const ACTIVITY_ORDER: ActivityType[] = ['diner', 'verre-cafe', 'sport', 'celebration'];
-
-/** Ouvre une nouvelle date à la réservation. */
-function NewEventForm() {
-  const styles = useStyles(makeStyles);
-  const P = usePalette();
-  const [activity, setActivity] = useState<ActivityType>('diner');
-  const [date, setDate] = useState('');
-  const [time, setTime] = useState('20:00');
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
-
-  const startsAt = parseParisDateTime(date, time);
-  const tooSoon = startsAt !== null && startsAt.getTime() <= Date.now() + BOOKING_CLOSES_HOURS * 3600_000;
-
-  const submit = async () => {
-    if (!startsAt || tooSoon) return;
-    setBusy(true);
-    setMessage(null);
-    try {
-      await createEvent(activity, startsAt);
-      setMessage({ text: `Sortie ouverte : ${ACTIVITIES[activity]}, ${formatShortDate(startsAt)}.`, error: false });
-      setDate('');
-    } catch (e) {
-      setMessage({ text: (e as Error).message, error: true });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <View style={[styles.card, { backgroundColor: P.blanc }]}>
-      <ThemedText type="heading">Nouvelle sortie</ThemedText>
-      <View style={styles.chips}>
-        {ACTIVITY_ORDER.map((a) => (
-          <Chip key={a} label={ACTIVITY_SHORT[a]} selected={activity === a} onPress={() => setActivity(a)} />
-        ))}
-      </View>
-      <View style={styles.fields}>
-        <View style={styles.flex}>
-          <TextField label="Date" placeholder="JJ/MM/AAAA" value={date} onChangeText={setDate} keyboardType="numbers-and-punctuation" />
-        </View>
-        <View style={styles.flex}>
-          <TextField label="Heure (Paris)" placeholder="20:00" value={time} onChangeText={setTime} keyboardType="numbers-and-punctuation" />
-        </View>
-      </View>
-      {tooSoon && (
-        <ThemedText type="small" style={styles.warning}>
-          Une sortie s’ouvre au moins {BOOKING_CLOSES_HOURS} h à l’avance.
-        </ThemedText>
-      )}
-      <Button label="Ouvrir la réservation" disabled={!startsAt || tooSoon} loading={busy} onPress={submit} />
-      {message && (
-        <ThemedText type="small" style={message.error ? styles.error : styles.muted} accessibilityRole="alert">
-          {message.text}
-        </ThemedText>
-      )}
-    </View>
-  );
-}
-
 function memberLine(m: ReviewMember): string {
   const country = m.originCountry ? (COUNTRY_LABEL.get(m.originCountry) ?? m.originCountry) : 'origine non précisée';
   return `${m.firstName} · ${m.gender === 'femme' ? 'F' : 'H'} · ${m.age} ans · ${country}`;
@@ -328,8 +281,8 @@ const makeStyles = (P: PaletteCouleurs) =>
     selfie: { width: '100%', aspectRatio: 3 / 4, borderRadius: Radius.tile, backgroundColor: P.creme },
     rejectRow: { flexDirection: 'row', gap: 8 },
     reportCard: { gap: 8, borderWidth: 1, borderColor: P.bordeaux },
-    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    fields: { flexDirection: 'row', gap: 12 },
+    links: { gap: 10 },
+    link: { borderRadius: Radius.tile, padding: 16, gap: 2 },
     flex: { flex: 1 },
     warning: { color: P.bordeaux },
     error: { color: P.erreur },
