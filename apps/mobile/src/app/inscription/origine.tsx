@@ -1,6 +1,6 @@
 import { COUNTRIES, LANGUAGES, type Country, type LanguageCode } from '@akinza/shared';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -8,7 +8,9 @@ import { Chip } from '@/components/ui/chip';
 import { StepScreen } from '@/components/ui/step-screen';
 import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
+import { useEditMode } from '@/hooks/use-edit-mode';
 import { saveOrigin } from '@/lib/onboarding';
+import { getMyProfile } from '@/lib/profile';
 import { useSubmit } from '@/lib/use-submit';
 import { useUserId } from '@/providers/session';
 
@@ -25,7 +27,18 @@ export default function OriginStep() {
   const [query, setQuery] = useState('');
   const [countries, setCountries] = useState<Country[]>([]);
   const [languages, setLanguages] = useState<LanguageCode[]>(['fr']);
-  const { loading, error, run } = useSubmit();
+  const { loading, error, setError, run } = useSubmit();
+  const editing = useEditMode();
+
+  useEffect(() => {
+    if (!editing) return;
+    getMyProfile().then((p) => {
+      if (!p) return;
+      const codes = [p.originCountry, p.secondOriginCountry].filter((c): c is string => !!c);
+      setCountries(codes.map((code) => COUNTRIES.find((c) => c.code === code)).filter((c): c is Country => !!c));
+      if (p.languages.length > 0) setLanguages(p.languages);
+    }, (e: Error) => setError(e.message));
+  }, [editing, setError]);
 
   const results = useMemo(() => {
     const q = normalize(query.trim());
@@ -48,15 +61,16 @@ export default function OriginStep() {
         secondOriginCountry: countries[1]?.code ?? null,
         languages,
       });
-      router.push('/inscription/religion');
+      if (editing) router.back();
+      else router.push('/inscription/religion');
     });
 
   return (
     <StepScreen
-      step="Étape 3 sur 6"
+      step={editing ? undefined : 'Étape 3 sur 6'}
       title="D'où venez-vous ?"
       subtitle="Votre pays d'origine, ou celui de votre famille. Vous pouvez en indiquer deux."
-      primaryLabel="Continuer"
+      primaryLabel={editing ? 'Enregistrer' : 'Continuer'}
       onPrimary={submit}
       primaryDisabled={countries.length === 0 || languages.length === 0}
       loading={loading}

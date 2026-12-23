@@ -59,3 +59,18 @@ export function parseParisDateTime(date: string, time: string): Date | null {
   if (Number(check.day) !== day || Number(check.month) !== month) return null;
   return result;
 }
+
+/** Inverse de parseParisDateTime : « JJ/MM/AAAA » et « HH:MM », à l'heure de Paris (pour pré-remplir un formulaire). */
+export function splitParisDateTime(date: Date): { date: string; time: string } {
+  const parts = new Intl.DateTimeFormat('fr-FR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: TZ,
+  }).formatToParts(date);
+  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? '';
+  return { date: `${get('day')}/${get('month')}/${get('year')}`, time: `${get('hour')}:${get('minute')}` };
+}

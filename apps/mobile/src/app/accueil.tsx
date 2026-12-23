@@ -96,7 +96,7 @@ export default function HomeScreen() {
       >
         <View style={styles.header}>
           <Logo size={30} />
-          <Pressable onPress={() => router.push('/verification')} accessibilityRole="button" accessibilityLabel="Vérification du profil">
+          <Pressable onPress={() => router.push('/profil')} accessibilityRole="button" accessibilityLabel="Mon profil">
             <Avatar size={36} initial={firstName.charAt(0) || null} background={P.brume} color={P.encre} />
             {verification?.state === 'verifie' && (
               <View style={styles.headerBadge}>
