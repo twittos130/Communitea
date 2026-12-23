@@ -4,7 +4,8 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 're
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Button } from '@/components/ui/button';
-import { MaxContentWidth, Palette, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { usePalette } from '@/hooks/use-palette';
 
 type Props = {
   /** Ex. « Étape 2 sur 6 » ; absent sur les écrans hors parcours. */
@@ -23,6 +24,7 @@ type Props = {
 
 /** Mise en page commune des écrans d'inscription : titre, contenu, bouton en bas. */
 export function StepScreen(props: Props) {
+  const P = usePalette();
   return (
     <ThemedView style={styles.container}>
       <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -36,7 +38,7 @@ export function StepScreen(props: Props) {
           {props.subtitle && <ThemedText themeColor="textSecondary">{props.subtitle}</ThemedText>}
           <View style={styles.body}>{props.children}</View>
           {props.error && (
-            <ThemedText type="small" style={styles.error} accessibilityRole="alert">
+            <ThemedText type="small" style={{ color: P.erreur }} accessibilityRole="alert">
               {props.error}
             </ThemedText>
           )}
@@ -67,6 +69,5 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
   },
   body: { gap: Spacing.four, marginTop: Spacing.two },
-  error: { color: Palette.erreur },
   actions: { gap: Spacing.three, marginTop: Spacing.three },
 });

@@ -8,8 +8,10 @@ import { Logo } from '@/components/brand/logo';
 import { ThemedText } from '@/components/themed-text';
 import { Avatar } from '@/components/table/avatar';
 import { Button } from '@/components/ui/button';
-import { MaxContentWidth, Palette, Radius, Spacing, Typo } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing, Typo, type PaletteCouleurs } from '@/constants/theme';
 import { useNow } from '@/hooks/use-now';
+import { usePalette } from '@/hooks/use-palette';
+import { useStyles } from '@/hooks/use-styles';
 import { formatDayAndHour, greeting } from '@/lib/format';
 import { isAdmin } from '@/lib/admin';
 import { getPendingFeedback, type PendingFeedback } from '@/lib/after';
@@ -20,14 +22,18 @@ import { getHomeSummary, getNextOuting, type HomeSummary, type Outing } from '@/
 import { useSession, useUserId } from '@/providers/session';
 
 const ACTIVITY_ORDER: ActivityType[] = ['diner', 'verre-cafe', 'sport', 'celebration'];
-const ACTIVITY_TINT: Record<ActivityType, string> = {
-  diner: Palette.citronPale,
-  'verre-cafe': Palette.rose,
-  sport: Palette.brume,
-  celebration: Palette.creme,
-};
+/** Teinte de chaque activité, dans la palette du mode en cours. */
+const activityTint = (P: PaletteCouleurs): Record<ActivityType, string> => ({
+  diner: P.citronPale,
+  'verre-cafe': P.rose,
+  sport: P.brume,
+  celebration: P.creme,
+});
 
 export default function HomeScreen() {
+  const styles = useStyles(makeStyles);
+  const P = usePalette();
+  const tint = activityTint(P);
   const { loading: sessionLoading } = useSession();
   const userId = useUserId();
   const now = useNow();
@@ -91,7 +97,7 @@ export default function HomeScreen() {
         <View style={styles.header}>
           <Logo size={30} />
           <Pressable onPress={() => router.push('/verification')} accessibilityRole="button" accessibilityLabel="Vérification du profil">
-            <Avatar size={36} initial={firstName.charAt(0) || null} background={Palette.brume} color={Palette.encre} />
+            <Avatar size={36} initial={firstName.charAt(0) || null} background={P.brume} color={P.encre} />
             {verification?.state === 'verifie' && (
               <View style={styles.headerBadge}>
                 <VerifiedBadge size={16} />
@@ -116,8 +122,8 @@ export default function HomeScreen() {
                 accessibilityLabel={`${ACTIVITIES[a]}${open ? ', sorties cette semaine' : ''}`}
                 onPress={() => router.push({ pathname: '/sorties', params: { activite: a } })}
               >
-                <View style={[styles.storyRing, { borderColor: open ? Palette.bordeaux : 'transparent' }]}>
-                  <View style={[styles.storyDot, { backgroundColor: ACTIVITY_TINT[a] }]} />
+                <View style={[styles.storyRing, { borderColor: open ? P.bordeaux : 'transparent' }]}>
+                  <View style={[styles.storyDot, { backgroundColor: tint[a] }]} />
                 </View>
                 <ThemedText type="small" style={[styles.storyLabel, !open && styles.muted]}>
                   {ACTIVITY_SHORT[a]}
@@ -128,7 +134,7 @@ export default function HomeScreen() {
         </View>
 
         {feedback && (
-          <View style={[styles.card, { backgroundColor: Palette.encre }]}>
+          <View style={[styles.card, { backgroundColor: P.encre }]}>
             <ThemedText type="eyebrow" style={styles.onDark}>
               Votre {ACTIVITY_SHORT[feedback.activity].toLowerCase()} de {formatDayAndHour(feedback.startsAt).split(',')[0]}
             </ThemedText>
@@ -146,7 +152,7 @@ export default function HomeScreen() {
         )}
 
         {outing ? (
-          <View style={[styles.card, { backgroundColor: Palette.citronPale }]}>
+          <View style={[styles.card, { backgroundColor: P.citronPale }]}>
             <View style={styles.cardTop}>
               <ThemedText type="eyebrow">Prochaine sortie</ThemedText>
               <View style={styles.pill}>
@@ -186,7 +192,7 @@ export default function HomeScreen() {
             )}
           </View>
         ) : (
-          <View style={[styles.card, { backgroundColor: Palette.citronPale }]}>
+          <View style={[styles.card, { backgroundColor: P.citronPale }]}>
             <ThemedText type="eyebrow">Prochaine sortie</ThemedText>
             <ThemedText type="heading">Aucune sortie prévue</ThemedText>
             <ThemedText type="small" style={styles.place}>
@@ -198,7 +204,7 @@ export default function HomeScreen() {
 
         <View style={styles.grid}>
           <Pressable
-            style={[styles.tile, { backgroundColor: Palette.rose }]}
+            style={[styles.tile, { backgroundColor: P.rose }]}
             accessibilityRole="button"
             onPress={() => router.push('/cercle')}
           >
@@ -209,7 +215,7 @@ export default function HomeScreen() {
             </ThemedText>
           </Pressable>
           <Pressable
-            style={[styles.tile, { backgroundColor: Palette.blanc }]}
+            style={[styles.tile, { backgroundColor: P.blanc }]}
             accessibilityRole="button"
             onPress={() => router.push('/abonnement')}
           >
@@ -236,6 +242,12 @@ export default function HomeScreen() {
 
         {admin && <Button label="Espace admin" variant="secondary" onPress={() => router.push('/admin')} />}
 
+        <Pressable onPress={() => router.push('/reglages')} accessibilityRole="button" style={styles.settings}>
+          <ThemedText type="link" style={styles.muted}>
+            Réglages
+          </ThemedText>
+        </Pressable>
+
         {error && (
           <ThemedText type="small" style={styles.error} accessibilityRole="alert">
             {error}
@@ -248,48 +260,52 @@ export default function HomeScreen() {
 
 /** Petite table de six : le point bordeaux, c'est vous. */
 function MiniTable() {
+  const styles = useStyles(makeStyles);
+  const P = usePalette();
   const pts = [0, 1, 2, 3, 4, 5].map((i) => {
     const a = ((-90 + i * 60) * Math.PI) / 180;
     return { left: 25 + 22 * Math.cos(a) - 7, top: 25 + 22 * Math.sin(a) - 7, me: i === 0 };
   });
   return (
     <View style={styles.mini} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <View style={styles.miniPlate} />
+      <View style={[styles.miniPlate, { backgroundColor: P.blanc }]} />
       {pts.map((p, i) => (
-        <View key={i} style={[styles.miniSeat, { left: p.left, top: p.top, backgroundColor: p.me ? Palette.bordeaux : Palette.blanc }]} />
+        <View key={i} style={[styles.miniSeat, { left: p.left, top: p.top, backgroundColor: p.me ? P.bordeaux : P.blanc }]} />
       ))}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: Palette.craie },
-  content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 12, paddingBottom: Spacing.five },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.one },
-  hello: { paddingHorizontal: Spacing.one, marginTop: Spacing.two },
-  stories: { flexDirection: 'row', gap: 14, paddingHorizontal: Spacing.one, paddingVertical: Spacing.one },
-  story: { alignItems: 'center', gap: 6 },
-  storyRing: { width: 62, height: 62, borderRadius: 31, borderWidth: 2.5, padding: 3 },
-  storyDot: { flex: 1, borderRadius: 31 },
-  storyLabel: { fontSize: 12 },
-  card: { borderRadius: Radius.card, padding: 18, gap: 14 },
-  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  cardMiddle: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
-  flex: { flex: 1, gap: 8 },
-  pill: { backgroundColor: Palette.encre, borderRadius: Radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
-  pillText: { color: Palette.blanc, fontFamily: Typo.bold, fontSize: 12, lineHeight: 16 },
-  place: { color: Palette.encre },
-  forming: { color: Palette.muted },
-  grid: { flexDirection: 'row', gap: 12 },
-  tile: { flex: 1, borderRadius: Radius.card, padding: 16, gap: 6, minHeight: 116 },
-  tileValue: { fontFamily: Typo.display, fontSize: 30, lineHeight: 34 },
-  tileText: { fontFamily: Typo.displayBold, fontSize: 16, lineHeight: 20, marginTop: 'auto' },
-  muted: { color: Palette.muted },
-  onDark: { color: Palette.blanc },
-  headerBadge: { position: 'absolute', right: -4, bottom: -4 },
-  verify: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: Palette.blanc, borderRadius: Radius.card, padding: 16 },
-  error: { color: Palette.erreur },
-  mini: { width: 50, height: 50 },
-  miniPlate: { position: 'absolute', left: 13, top: 13, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.6)' },
-  miniSeat: { position: 'absolute', width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: Palette.citronPale },
-});
+const makeStyles = (P: PaletteCouleurs) =>
+  StyleSheet.create({
+    safe: { flex: 1, backgroundColor: P.craie },
+    content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 12, paddingBottom: Spacing.five },
+    header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.one },
+    hello: { paddingHorizontal: Spacing.one, marginTop: Spacing.two },
+    stories: { flexDirection: 'row', gap: 14, paddingHorizontal: Spacing.one, paddingVertical: Spacing.one },
+    story: { alignItems: 'center', gap: 6 },
+    storyRing: { width: 62, height: 62, borderRadius: 31, borderWidth: 2.5, padding: 3 },
+    storyDot: { flex: 1, borderRadius: 31 },
+    storyLabel: { fontSize: 12 },
+    card: { borderRadius: Radius.card, padding: 18, gap: 14 },
+    cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    cardMiddle: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
+    flex: { flex: 1, gap: 8 },
+    pill: { backgroundColor: P.encre, borderRadius: Radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
+    pillText: { color: P.blanc, fontFamily: Typo.bold, fontSize: 12, lineHeight: 16 },
+    place: { color: P.encre },
+    forming: { color: P.muted },
+    grid: { flexDirection: 'row', gap: 12 },
+    tile: { flex: 1, borderRadius: Radius.card, padding: 16, gap: 6, minHeight: 116 },
+    tileValue: { fontFamily: Typo.display, fontSize: 30, lineHeight: 34 },
+    tileText: { fontFamily: Typo.displayBold, fontSize: 16, lineHeight: 20, marginTop: 'auto' },
+    muted: { color: P.muted },
+    onDark: { color: P.blanc },
+    headerBadge: { position: 'absolute', right: -4, bottom: -4 },
+    verify: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: P.blanc, borderRadius: Radius.card, padding: 16 },
+    error: { color: P.erreur },
+    settings: { alignSelf: 'center', paddingHorizontal: Spacing.three },
+    mini: { width: 50, height: 50 },
+    miniPlate: { position: 'absolute', left: 13, top: 13, width: 24, height: 24, borderRadius: 12, opacity: 0.6 },
+    miniSeat: { position: 'absolute', width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: P.citronPale },
+  });

@@ -6,7 +6,9 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { VerifiedBadge } from '@/components/ui/verified-badge';
-import { MaxContentWidth, Palette, Radius, Spacing, Typo } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing, Typo, type PaletteCouleurs } from '@/constants/theme';
+import { usePalette } from '@/hooks/use-palette';
+import { useStyles } from '@/hooks/use-styles';
 import {
   GESTURES,
   REJECT_REASONS,
@@ -19,6 +21,8 @@ import { useSession, useUserId } from '@/providers/session';
 
 /** Vérifier son profil : un selfie avec un geste, relu par l'équipe, puis supprimé. */
 export default function VerificationScreen() {
+  const styles = useStyles(makeStyles);
+  const P = usePalette();
   const { loading: sessionLoading } = useSession();
   const userId = useUserId();
   const [state, setState] = useState<VerificationState | null>(null);
@@ -65,7 +69,7 @@ export default function VerificationScreen() {
       <ThemedText type="subtitle">Profil vérifié</ThemedText>
 
       {state?.state === 'verifie' && (
-        <View style={[styles.card, { backgroundColor: Palette.rose }]}>
+        <View style={[styles.card, { backgroundColor: P.rose }]}>
           <VerifiedBadge size={32} />
           <ThemedText type="heading">Votre profil est vérifié</ThemedText>
           <ThemedText type="small">Vos convives voient le badge à côté de votre place. Merci pour la confiance.</ThemedText>
@@ -74,7 +78,7 @@ export default function VerificationScreen() {
       )}
 
       {state?.state === 'en-attente' && (
-        <View style={[styles.card, { backgroundColor: Palette.citronPale }]}>
+        <View style={[styles.card, { backgroundColor: P.citronPale }]}>
           <ThemedText type="heading">Merci, c’est envoyé</ThemedText>
           <ThemedText type="small">
             Notre équipe regarde votre selfie, en général sous 24 h. Il est supprimé dès la vérification faite.
@@ -97,7 +101,7 @@ export default function VerificationScreen() {
             </View>
           )}
 
-          <View style={[styles.card, { backgroundColor: Palette.encre }]}>
+          <View style={[styles.card, { backgroundColor: P.encre }]}>
             <ThemedText type="eyebrow" style={styles.onDark}>
               Votre geste
             </ThemedText>
@@ -139,19 +143,20 @@ export default function VerificationScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Palette.craie },
-  content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 14, paddingBottom: Spacing.five },
-  muted: { color: Palette.muted },
-  card: { borderRadius: Radius.card, padding: 18, gap: 12 },
-  notice: { backgroundColor: Palette.blanc, borderRadius: Radius.tile, padding: 14, gap: 4, borderWidth: 1, borderColor: Palette.bordeaux },
-  onDark: { color: Palette.blanc },
-  onDarkMuted: { color: Palette.citronPale },
-  gesture: { color: Palette.blanc, fontFamily: Typo.display, fontSize: 26, lineHeight: 30 },
-  other: { alignSelf: 'center', padding: 6 },
-  points: { gap: 8 },
-  point: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Palette.bordeaux, marginTop: 6 },
-  flex: { flex: 1 },
-  error: { color: Palette.erreur },
-});
+const makeStyles = (P: PaletteCouleurs) =>
+  StyleSheet.create({
+    screen: { flex: 1, backgroundColor: P.craie },
+    content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 14, paddingBottom: Spacing.five },
+    muted: { color: P.muted },
+    card: { borderRadius: Radius.card, padding: 18, gap: 12 },
+    notice: { backgroundColor: P.blanc, borderRadius: Radius.tile, padding: 14, gap: 4, borderWidth: 1, borderColor: P.bordeaux },
+    onDark: { color: P.blanc },
+    onDarkMuted: { color: P.citronPale },
+    gesture: { color: P.blanc, fontFamily: Typo.display, fontSize: 26, lineHeight: 30 },
+    other: { alignSelf: 'center', padding: 6 },
+    points: { gap: 8 },
+    point: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
+    dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: P.bordeaux, marginTop: 6 },
+    flex: { flex: 1 },
+    error: { color: P.erreur },
+  });

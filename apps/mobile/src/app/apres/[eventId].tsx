@@ -8,7 +8,9 @@ import { Avatar } from '@/components/table/avatar';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { TextField } from '@/components/ui/text-field';
-import { MaxContentWidth, Palette, Radius, Spacing, Typo } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing, Typo, type PaletteCouleurs } from '@/constants/theme';
+import { usePalette } from '@/hooks/use-palette';
+import { useStyles } from '@/hooks/use-styles';
 import {
   REPORT_REASONS,
   getPastCompanions,
@@ -23,6 +25,8 @@ const COUNTRY_LABEL = new Map(COUNTRIES.map((c) => [c.code, c.label]));
 
 /** « Qui aimeriez-vous revoir ? » : choix secret, révélé seulement s'il est réciproque. */
 export default function AfterOutingScreen() {
+  const styles = useStyles(makeStyles);
+  const P = usePalette();
   const { eventId, activite } = useLocalSearchParams<{ eventId: string; activite?: string }>();
   const { loading: sessionLoading } = useSession();
   const userId = useUserId();
@@ -71,7 +75,7 @@ export default function AfterOutingScreen() {
     return (
       <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
         <Stack.Screen options={{ title: '' }} />
-        <View style={[styles.card, { backgroundColor: Palette.citronPale }]}>
+        <View style={[styles.card, { backgroundColor: P.citronPale }]}>
           <ThemedText type="eyebrow">Merci</ThemedText>
           {mutual.length > 0 ? (
             <>
@@ -124,7 +128,7 @@ export default function AfterOutingScreen() {
               accessibilityState={{ checked: on }}
               accessibilityLabel={`J’aimerais revoir ${c.firstName}`}
             >
-              <Avatar size={44} initial={c.firstName.charAt(0)} background={on ? Palette.bordeaux : Palette.brume} color={on ? Palette.blanc : Palette.encre} />
+              <Avatar size={44} initial={c.firstName.charAt(0)} background={on ? P.bordeaux : P.brume} color={on ? P.blanc : P.encre} />
               <View style={styles.flex}>
                 <ThemedText style={styles.name}>{c.firstName}</ThemedText>
                 {c.originCountry && (
@@ -134,7 +138,7 @@ export default function AfterOutingScreen() {
                 )}
               </View>
               <View style={[styles.check, on && styles.checkOn]}>
-                <ThemedText style={[styles.checkText, on && { color: Palette.blanc }]}>{on ? '♥' : '♡'}</ThemedText>
+                <ThemedText style={[styles.checkText, on && { color: P.blanc }]}>{on ? '♥' : '♡'}</ThemedText>
               </View>
             </Pressable>
             <Pressable onPress={() => setReporting(c)} accessibilityRole="button" hitSlop={8}>
@@ -174,6 +178,8 @@ function ReportForm({
   onDone: () => void;
   onCancel: () => void;
 }) {
+  const styles = useStyles(makeStyles);
+  const P = usePalette();
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [details, setDetails] = useState('');
   const [busy, setBusy] = useState(false);
@@ -199,7 +205,7 @@ function ReportForm({
       <Stack.Screen options={{ title: '' }} />
       {sent ? (
         <>
-          <View style={[styles.card, { backgroundColor: Palette.rose }]}>
+          <View style={[styles.card, { backgroundColor: P.rose }]}>
             <ThemedText type="heading">Merci de nous l’avoir dit</ThemedText>
             <ThemedText>
               {person.firstName} ne sera plus jamais à votre table. Notre équipe lit chaque signalement et reviendra vers
@@ -246,21 +252,22 @@ function joinNames(names: string[]): string {
   return `${names.slice(0, -1).join(', ')} et ${names[names.length - 1]}`;
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Palette.craie },
-  content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 12, paddingBottom: Spacing.five },
-  muted: { color: Palette.muted },
-  card: { borderRadius: Radius.card, padding: 18, gap: 10 },
-  person: { backgroundColor: Palette.blanc, borderRadius: Radius.tile, padding: 12, gap: 6, borderWidth: 2, borderColor: 'transparent' },
-  personOn: { borderColor: Palette.bordeaux },
-  personMain: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  flex: { flex: 1 },
-  name: { fontFamily: Typo.displayBold, fontSize: 17 },
-  check: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: Palette.creme },
-  checkOn: { backgroundColor: Palette.bordeaux },
-  checkText: { fontSize: 20, lineHeight: 24, color: Palette.bordeaux },
-  report: { color: Palette.muted, textDecorationLine: 'underline', alignSelf: 'flex-end' },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  textarea: { minHeight: 96, textAlignVertical: 'top' },
-  error: { color: Palette.erreur },
-});
+const makeStyles = (P: PaletteCouleurs) =>
+  StyleSheet.create({
+    screen: { flex: 1, backgroundColor: P.craie },
+    content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 12, paddingBottom: Spacing.five },
+    muted: { color: P.muted },
+    card: { borderRadius: Radius.card, padding: 18, gap: 10 },
+    person: { backgroundColor: P.blanc, borderRadius: Radius.tile, padding: 12, gap: 6, borderWidth: 2, borderColor: 'transparent' },
+    personOn: { borderColor: P.bordeaux },
+    personMain: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    flex: { flex: 1 },
+    name: { fontFamily: Typo.displayBold, fontSize: 17 },
+    check: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: P.creme },
+    checkOn: { backgroundColor: P.bordeaux },
+    checkText: { fontSize: 20, lineHeight: 24, color: P.bordeaux },
+    report: { color: P.muted, textDecorationLine: 'underline', alignSelf: 'flex-end' },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    textarea: { minHeight: 96, textAlignVertical: 'top' },
+    error: { color: P.erreur },
+  });

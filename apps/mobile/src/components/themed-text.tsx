@@ -1,6 +1,7 @@
 import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
 
-import { Fonts, Palette, ThemeColor, Typo } from '@/constants/theme';
+import { Fonts, ThemeColor, Typo } from '@/constants/theme';
+import { usePalette } from '@/hooks/use-palette';
 import { useTheme } from '@/hooks/use-theme';
 
 export type ThemedTextProps = TextProps & {
@@ -20,8 +21,14 @@ export type ThemedTextProps = TextProps & {
 
 export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
   const theme = useTheme();
+  const P = usePalette();
 
-  return <Text style={[{ color: theme[themeColor ?? 'text'] }, styles[type], style]} {...rest} />;
+  return (
+    <Text
+      style={[{ color: theme[themeColor ?? 'text'] }, styles[type], type === 'linkPrimary' && { color: P.bordeaux }, style]}
+      {...rest}
+    />
+  );
 }
 
 const styles = StyleSheet.create({
@@ -35,7 +42,8 @@ const styles = StyleSheet.create({
   /** Petite étiquette en capitales au-dessus d'un bloc, ex. « PROCHAINE SORTIE ». */
   eyebrow: { fontFamily: Typo.bold, fontSize: 11, lineHeight: 14, letterSpacing: 0.9, textTransform: 'uppercase' },
   link: { fontFamily: Typo.medium, lineHeight: 30, fontSize: 14 },
-  linkPrimary: { fontFamily: Typo.semibold, lineHeight: 30, fontSize: 14, color: Palette.bordeaux },
+  /** Lien en bordeaux : la couleur suit le mode, elle est posée dans le composant. */
+  linkPrimary: { fontFamily: Typo.semibold, lineHeight: 30, fontSize: 14 },
   code: {
     fontFamily: Fonts.mono,
     fontWeight: Platform.select({ android: 700 }) ?? 500,

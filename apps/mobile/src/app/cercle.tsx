@@ -6,7 +6,9 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Avatar } from '@/components/table/avatar';
 import { Button } from '@/components/ui/button';
-import { MaxContentWidth, Palette, Radius, Spacing, Typo } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing, Typo, type PaletteCouleurs } from '@/constants/theme';
+import { usePalette } from '@/hooks/use-palette';
+import { useStyles } from '@/hooks/use-styles';
 import { getCircle, type CircleMember } from '@/lib/after';
 import { useSession, useUserId } from '@/providers/session';
 
@@ -15,6 +17,8 @@ const dayMonth = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long
 
 /** Mon cercle : les personnes avec qui l'envie de se revoir est réciproque. */
 export default function CircleScreen() {
+  const styles = useStyles(makeStyles);
+  const P = usePalette();
   const { loading: sessionLoading } = useSession();
   const userId = useUserId();
   const [circle, setCircle] = useState<CircleMember[] | null>(null);
@@ -35,7 +39,7 @@ export default function CircleScreen() {
       </ThemedText>
 
       {circle && circle.length === 0 && (
-        <View style={[styles.card, { backgroundColor: Palette.citronPale }]}>
+        <View style={[styles.card, { backgroundColor: P.citronPale }]}>
           <ThemedText type="heading">Votre cercle se construit</ThemedText>
           <ThemedText type="small">
             Après chaque sortie, dites-nous qui vous aimeriez revoir. Quand l’envie est réciproque, la personne apparaît ici.
@@ -46,7 +50,7 @@ export default function CircleScreen() {
 
       {circle?.map((m, i) => (
         <View key={i} style={styles.row}>
-          <Avatar size={44} initial={m.firstName.charAt(0)} background={Palette.bordeaux} color={Palette.blanc} />
+          <Avatar size={44} initial={m.firstName.charAt(0)} background={P.bordeaux} color={P.blanc} />
           <View style={styles.flex}>
             <ThemedText style={styles.name}>{m.firstName}</ThemedText>
             <ThemedText type="small" style={styles.muted}>
@@ -67,13 +71,14 @@ export default function CircleScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Palette.craie },
-  content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 12, paddingBottom: Spacing.five },
-  muted: { color: Palette.muted },
-  card: { borderRadius: Radius.card, padding: 18, gap: 10 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: Palette.blanc, borderRadius: Radius.tile, padding: 12 },
-  flex: { flex: 1 },
-  name: { fontFamily: Typo.displayBold, fontSize: 17 },
-  error: { color: Palette.erreur },
-});
+const makeStyles = (P: PaletteCouleurs) =>
+  StyleSheet.create({
+    screen: { flex: 1, backgroundColor: P.craie },
+    content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, gap: 12, paddingBottom: Spacing.five },
+    muted: { color: P.muted },
+    card: { borderRadius: Radius.card, padding: 18, gap: 10 },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: P.blanc, borderRadius: Radius.tile, padding: 12 },
+    flex: { flex: 1 },
+    name: { fontFamily: Typo.displayBold, fontSize: 17 },
+    error: { color: P.erreur },
+  });

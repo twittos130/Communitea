@@ -1,13 +1,15 @@
 import { Pressable, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Palette, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
+import { usePalette } from '@/hooks/use-palette';
 import { useTheme } from '@/hooks/use-theme';
 
 type Props = { label: string; selected: boolean; onPress: () => void };
 
 export function Chip({ label, selected, onPress }: Props) {
   const theme = useTheme();
+  const P = usePalette();
   return (
     <Pressable
       onPress={onPress}
@@ -15,11 +17,10 @@ export function Chip({ label, selected, onPress }: Props) {
       accessibilityState={{ selected }}
       style={[
         styles.chip,
-        { borderColor: selected ? Palette.encre : theme.backgroundSelected, backgroundColor: Palette.blanc },
-        selected && { backgroundColor: Palette.encre },
+        { borderColor: selected ? P.encre : theme.backgroundSelected, backgroundColor: selected ? P.encre : P.blanc },
       ]}
     >
-      <ThemedText type="small" style={selected ? styles.textSelected : undefined}>
+      <ThemedText type="small" style={selected ? { color: P.blanc } : undefined}>
         {label}
       </ThemedText>
     </Pressable>
@@ -33,5 +34,4 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.three,
   },
-  textSelected: { color: Palette.blanc },
 });
