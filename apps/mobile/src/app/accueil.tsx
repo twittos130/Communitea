@@ -1,7 +1,7 @@
 import { ACTIVITIES, ACTIVITY_SHORT, SUBSCRIPTION_PRICE_LABEL, countdownLabel, type ActivityType } from '@akinza/shared';
 import { Redirect, router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Logo } from '@/components/brand/logo';
@@ -15,6 +15,7 @@ import { useStyles } from '@/hooks/use-styles';
 import { formatDayAndHour, greeting } from '@/lib/format';
 import { isAdmin } from '@/lib/admin';
 import { getPendingFeedback, type PendingFeedback } from '@/lib/after';
+import { forgetMember } from '@/lib/known-member';
 import { registerForPush } from '@/lib/notifications';
 import { getVerification, type VerificationState } from '@/lib/verification';
 import { VerifiedBadge } from '@/components/ui/verified-badge';
@@ -54,6 +55,12 @@ export default function HomeScreen() {
         getPendingFeedback(),
         getVerification(),
       ]);
+      if (!s.profileExists) {
+        // Profil supprimé ou inscription inachevée : retour à l'écran de bienvenue, qui propose la suite.
+        forgetMember();
+        router.replace('/');
+        return;
+      }
       setSummary(s);
       setOuting(o);
       setFeedback(f);
@@ -191,6 +198,12 @@ export default function HomeScreen() {
               </ThemedText>
             )}
           </View>
+        ) : summary === null ? (
+          // Pas encore de réponse : ne pas annoncer « Aucune sortie » à quelqu'un qui en a une.
+          <View style={[styles.card, styles.cardLoading, { backgroundColor: P.citronPale }]}>
+            <ThemedText type="eyebrow">Prochaine sortie</ThemedText>
+            {!error && <ActivityIndicator color={P.encre} />}
+          </View>
         ) : (
           <View style={[styles.card, { backgroundColor: P.citronPale }]}>
             <ThemedText type="eyebrow">Prochaine sortie</ThemedText>
@@ -209,7 +222,7 @@ export default function HomeScreen() {
             onPress={() => router.push('/cercle')}
           >
             <ThemedText type="eyebrow">Mon cercle</ThemedText>
-            <ThemedText style={styles.tileValue}>{summary?.peopleMet ?? 0}</ThemedText>
+            <ThemedText style={styles.tileValue}>{summary?.peopleMet ?? '–'}</ThemedText>
             <ThemedText type="small" style={styles.muted}>
               {(summary?.peopleMet ?? 0) > 1 ? 'personnes rencontrées' : 'personne rencontrée'}
             </ThemedText>
@@ -288,6 +301,7 @@ const makeStyles = (P: PaletteCouleurs) =>
     storyDot: { flex: 1, borderRadius: 31 },
     storyLabel: { fontSize: 12 },
     card: { borderRadius: Radius.card, padding: 18, gap: 14 },
+    cardLoading: { minHeight: 150 },
     cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     cardMiddle: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
     flex: { flex: 1, gap: 8 },
