@@ -30,11 +30,12 @@ installé par `pnpm install` et disponible via `pnpm supabase <commande>`.
    Si des migrations ont déjà été passées à la main dans **SQL Editor**, dites-le au CLI avant,
    sinon il tenterait de les rejouer : `pnpm supabase migration repair --remote --status applied <versions>`
    (une version = le nombre au début du nom du fichier, par exemple `20261220000000`).
-4. Dans **Authentication > Emails > Templates**, remplacez **les deux** modèles **Confirm signup**
-   (1re connexion d'une adresse) et **Magic Link** (connexions suivantes) par un texte qui contient le code,
-   par exemple : `Votre code Akinza : {{ .Token }}` (sinon Supabase envoie un lien au lieu d'un code).
-   Vérifiez que **Authentication > Providers > Email > Email OTP Length** vaut 6.
-   (Supabase exige un SMTP personnalisé pour modifier ces modèles : **Authentication > Emails > SMTP Settings**.)
+4. Branchez un SMTP personnalisé dans **Authentication > Emails > SMTP Settings** : sans lui, Supabase
+   refuse de modifier les modèles d'e-mail et envoie un lien de connexion au lieu du code à 6 chiffres
+   que l'appli attend. Les deux modèles (**Confirm signup**, 1re connexion d'une adresse, et **Magic Link**,
+   connexions suivantes) et la longueur du code sont ensuite appliqués par l'action GitHub ci-dessous, à
+   partir de `supabase/templates/code.html`. Pour ne pas attendre une fusion : onglet **Actions** >
+   **Supabase** > **Run workflow**.
 5. Copiez `apps/mobile/.env.example` en `apps/mobile/.env` et renseignez l'URL du projet et la clé
    « publishable » (**Project Settings > API Keys**). Ce fichier n'est jamais envoyé sur GitHub.
 6. Relancez `pnpm dev` ou `pnpm web`.
@@ -42,8 +43,8 @@ installé par `pnpm install` et disponible via `pnpm supabase <commande>`.
 ### Déploiement automatique
 
 Ensuite, plus besoin d'y penser : à chaque fusion sur `main` qui touche `supabase/`, l'action GitHub
-[`.github/workflows/supabase.yml`](.github/workflows/supabase.yml) applique les migrations manquantes et
-redéploie les fonctions Edge. Pour l'activer, ajoutez deux secrets dans **Settings > Secrets and variables >
+[`.github/workflows/supabase.yml`](.github/workflows/supabase.yml) applique les migrations manquantes,
+redéploie les fonctions Edge et applique les modèles d'e-mail. Pour l'activer, ajoutez deux secrets dans **Settings > Secrets and variables >
 Actions** du dépôt GitHub :
 
 - `SUPABASE_ACCESS_TOKEN` : un jeton créé sur <https://supabase.com/dashboard/account/tokens> ;
