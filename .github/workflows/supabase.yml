@@ -15,6 +15,7 @@ on:
     paths:
       - "supabase/migrations/**"
       - "supabase/functions/**"
+      - "supabase/templates/**"
       - "supabase/config.jsonc"
       - ".github/workflows/supabase.yml"
   # Permet aussi de lancer le déploiement à la main, depuis l'onglet Actions.
@@ -52,3 +53,30 @@ jobs:
       - name: Déployer les fonctions Edge
         # --use-api : empaquetage côté Supabase, sans Docker sur le runner.
         run: supabase functions deploy --use-api
+
+      - name: Appliquer les modèles d'e-mail (code à 6 chiffres)
+        # Sans cette étape, le projet en ligne garde les modèles par défaut de Supabase, qui envoient
+        # un lien alors que l'appli attend un code. On n'envoie que ces réglages-là, pas tout
+        # config.jsonc (`config push` écraserait le projet avec les réglages de la base locale).
+        # Objet, longueur et durée du code : mêmes valeurs que dans supabase/config.jsonc.
+        # Dernière étape exprès : si elle échoue, migrations et fonctions sont déjà déployées.
+        run: |
+          jq -n --rawfile html supabase/templates/code.html '{
+            mailer_subjects_confirmation: "Votre code Akinza",
+            mailer_templates_confirmation_content: $html,
+            mailer_subjects_magic_link: "Votre code Akinza",
+            mailer_templates_magic_link_content: $html,
+            mailer_otp_length: 6,
+            mailer_otp_exp: 3600
+          }' > "$RUNNER_TEMP/auth.json"
+          # La réponse en cas de succès contient toute la configuration d'Auth : on ne l'affiche pas.
+          status=$(curl -sS -o "$RUNNER_TEMP/reponse.json" -w '%{http_code}' -X PATCH \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_ID/config/auth" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data @"$RUNNER_TEMP/auth.json")
+          if [ "$status" != "200" ]; then
+            echo "::error::Modèles d'e-mail refusés par Supabase (HTTP $status) : $(jq -r '.message // .' "$RUNNER_TEMP/reponse.json")"
+            echo "Si le message parle de SMTP : Supabase n'autorise la modification des modèles qu'avec un SMTP personnalisé (Authentication > Emails > SMTP Settings)."
+            exit 1
+          fi
