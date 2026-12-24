@@ -47,12 +47,13 @@ jobs:
       - name: Relier le projet
         run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
 
+      # --yes : sur GitHub personne ne peut répondre à la demande de confirmation du CLI.
       - name: Appliquer les migrations manquantes
-        run: supabase db push --remote
+        run: supabase db push --remote --yes
 
       - name: Déployer les fonctions Edge
         # --use-api : empaquetage côté Supabase, sans Docker sur le runner.
-        run: supabase functions deploy --use-api
+        run: supabase functions deploy --use-api --yes
 
       - name: Appliquer les modèles d'e-mail (code à 6 chiffres)
         # Sans cette étape, le projet en ligne garde les modèles par défaut de Supabase, qui envoient
